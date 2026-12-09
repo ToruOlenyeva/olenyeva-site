@@ -62,26 +62,39 @@ const tabs = [
 
 <script is:inline>
   (() => {
-    const btns = Array.from(document.querySelectorAll("[data-filter-btn]"));
-    const cards = Array.from(document.querySelectorAll("#projects-filter-grid > [data-category]"));
-    const active = ["border-[var(--accent)]/50", "bg-[var(--accent-soft)]", "text-[var(--accent)]"];
-    const idle = ["border-[var(--border)]", "bg-[var(--surface)]", "text-[var(--text-muted)]"];
+    const bindProjectFilters = () => {
+      const grid = document.getElementById("projects-filter-grid");
+      if (!grid) return;
+      const btns = Array.from(document.querySelectorAll("[data-filter-btn]"));
+      const cards = Array.from(grid.querySelectorAll("[data-category]"));
+      const active = ["border-[var(--accent)]/50", "bg-[var(--accent-soft)]", "text-[var(--accent)]"];
+      const idle = ["border-[var(--border)]", "bg-[var(--surface)]", "text-[var(--text-muted)]"];
 
-    btns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cat = btn.getAttribute("data-filter-btn");
-        btns.forEach((b) => {
-          const on = b.getAttribute("data-filter-btn") === cat;
-          b.setAttribute("aria-pressed", String(on));
-          active.forEach((c) => b.classList.toggle(c, on));
-          idle.forEach((c) => b.classList.toggle(c, !on));
-        });
-        cards.forEach((card) => {
-          const match = cat === "all" || card.getAttribute("data-category") === cat;
-          card.classList.toggle("hidden", !match);
-          if (match) card.classList.add("is-visible");
+      btns.forEach((btn) => {
+        if (btn.dataset.filterBound === "1") return;
+        btn.dataset.filterBound = "1";
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-filter-btn");
+          btns.forEach((b) => {
+            const on = b.getAttribute("data-filter-btn") === cat;
+            b.setAttribute("aria-pressed", String(on));
+            active.forEach((c) => b.classList.toggle(c, on));
+            idle.forEach((c) => b.classList.toggle(c, !on));
+          });
+          cards.forEach((card) => {
+            const match = cat === "all" || card.getAttribute("data-category") === cat;
+            card.classList.toggle("hidden", !match);
+            if (match) card.classList.add("is-visible");
+          });
         });
       });
-    });
+    };
+
+    bindProjectFilters();
+
+    if (!window.__olenyevaProjectsBound) {
+      window.__olenyevaProjectsBound = true;
+      document.addEventListener("astro:page-load", bindProjectFilters);
+    }
   })();
 </script>

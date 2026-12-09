@@ -145,28 +145,33 @@ const items = [
 
 <script is:inline>
   (() => {
-    const modal = document.getElementById("cmdk-modal");
-    const input = document.getElementById("cmdk-input");
-    const closeBtn = document.getElementById("cmdk-close");
-    const emptyEl = document.getElementById("cmdk-empty");
-    if (!modal || !(input instanceof HTMLInputElement)) return;
+    const getElements = () => {
+      const modal = document.getElementById("cmdk-modal");
+      const input = document.getElementById("cmdk-input");
+      const closeBtn = document.getElementById("cmdk-close");
+      const emptyEl = document.getElementById("cmdk-empty");
+      const rows = Array.from(document.querySelectorAll("[data-cmdk-item]"));
+      return { modal, input, closeBtn, emptyEl, rows };
+    };
 
-    const rows = Array.from(document.querySelectorAll("[data-cmdk-item]"));
-    let activeIdx = 0;
+    const state = window.__olenyevaCmdkState || (window.__olenyevaCmdkState = { activeIdx: 0 });
 
-    const visibleRows = () => rows.filter((el) => !el.classList.contains("hidden"));
+    const visibleRows = () => getElements().rows.filter((el) => !el.classList.contains("hidden"));
 
     const highlight = () => {
-      const vis = visibleRows();
+      const { rows } = getElements();
+      const vis = rows.filter((el) => !el.classList.contains("hidden"));
       rows.forEach((r) => r.classList.remove("bg-[var(--accent-soft)]"));
       if (vis.length > 0) {
-        activeIdx = Math.max(0, Math.min(activeIdx, vis.length - 1));
-        vis[activeIdx].classList.add("bg-[var(--accent-soft)]");
-        vis[activeIdx].scrollIntoView({ block: "nearest" });
+        state.activeIdx = Math.max(0, Math.min(state.activeIdx, vis.length - 1));
+        vis[state.activeIdx].classList.add("bg-[var(--accent-soft)]");
+        vis[state.activeIdx].scrollIntoView({ block: "nearest" });
       }
     };
 
     const filterRows = () => {
+      const { input, emptyEl, rows } = getElements();
+      if (!(input instanceof HTMLInputElement)) return;
       const q = input.value.trim().toLowerCase();
       let shown = 0;
       rows.forEach((row) => {
@@ -176,11 +181,13 @@ const items = [
         if (match) shown++;
       });
       if (emptyEl) emptyEl.classList.toggle("hidden", shown > 0);
-      activeIdx = 0;
+      state.activeIdx = 0;
       highlight();
     };
 
     const openModal = () => {
+      const { modal, input } = getElements();
+      if (!modal || !(input instanceof HTMLInputElement)) return;
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       input.value = "";
@@ -189,8 +196,19 @@ const items = [
     };
 
     const closeModal = () => {
+      const { modal } = getElements();
+      if (!modal) return;
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+    };
+
+    const navigateSpa = (href) => {
+      const link = document.createElement("a");
+      link.href = href;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
     };
 
     const triggerRow = (row) => {
@@ -205,51 +223,82 @@ const items = [
         window.__olenyevaFx?.setPref(targetFx, targetFx === "random");
       } else if (href) {
         if (external) window.open(href, "_blank", "noopener,noreferrer");
-        else window.location.href = href;
+        else if (href.endsWith(".xml")) window.location.href = href;
+        else navigateSpa(href);
       }
     };
 
-    document.querySelectorAll("[data-open-cmdk]").forEach((btn) => {
-      btn.addEventListener("click", openModal);
-    });
+    const bindCmdk = () => {
+      const { modal, input, closeBtn, rows } = getElements();
+      if (!modal || !(input instanceof HTMLInputElement)) return;
 
-    closeBtn?.addEventListener("click", closeModal);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
+      document.querySelectorAll("[data-open-cmdk]").forEach((btn) => {
+        if (btn.dataset.cmdkBound === "1") return;
+        btn.dataset.cmdkBound = "1";
+        btn.addEventListener("click", openModal);
+      });
 
-    input.addEventListener("input", filterRows);
-
-    rows.forEach((row) => {
-      row.addEventListener("click", () => triggerRow(row));
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (modal.classList.contains("hidden")) openModal();
-        else closeModal();
-        return;
+      if (closeBtn && closeBtn.dataset.cmdkBound !== "1") {
+        closeBtn.dataset.cmdkBound = "1";
+        closeBtn.addEventListener("click", closeModal);
       }
-      if (modal.classList.contains("hidden")) return;
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeModal();
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        activeIdx++;
-        highlight();
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        activeIdx--;
-        highlight();
-      } else if (e.key === "Enter") {
-        const vis = visibleRows();
-        if (vis[activeIdx]) {
+
+      if (modal.dataset.cmdkBound !== "1") {
+        modal.dataset.cmdkBound = "1";
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeModal();
+        });
+      }
+
+      if (input.dataset.cmdkBound !== "1") {
+        input.dataset.cmdkBound = "1";
+        input.addEventListener("input", filterRows);
+      }
+
+      rows.forEach((row) => {
+        if (row.dataset.cmdkBound === "1") return;
+        row.dataset.cmdkBound = "1";
+        row.addEventListener("click", () => triggerRow(row));
+      });
+    };
+
+    bindCmdk();
+
+    if (!window.__olenyevaCmdkGlobalBound) {
+      window.__olenyevaCmdkGlobalBound = true;
+
+      document.addEventListener("astro:before-preparation", closeModal);
+      document.addEventListener("astro:page-load", bindCmdk);
+
+      document.addEventListener("keydown", (e) => {
+        const { modal } = getElements();
+        if (!modal) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
-          triggerRow(vis[activeIdx]);
+          if (modal.classList.contains("hidden")) openModal();
+          else closeModal();
+          return;
         }
-      }
-    });
+        if (modal.classList.contains("hidden")) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeModal();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          state.activeIdx++;
+          highlight();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          state.activeIdx--;
+          highlight();
+        } else if (e.key === "Enter") {
+          const vis = visibleRows();
+          if (vis[state.activeIdx]) {
+            e.preventDefault();
+            triggerRow(vis[state.activeIdx]);
+          }
+        }
+      });
+    }
   })();
 </script>

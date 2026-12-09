@@ -38,21 +38,27 @@ function isActive(href: string): boolean {
 }
 ---
 
-<header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md">
+<header
+  transition:persist={`site-header-${lang}`}
+  data-header-lang={lang}
+  class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md"
+>
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
     <a href={`${prefix}/`} class="group flex items-center gap-2.5 font-semibold text-[var(--text)] hover:text-[var(--accent)] transition-colors">
       <img src="/favicon.svg" alt="Toru Olenyeva" class="h-7 w-7 rounded-lg border border-[var(--border)]" />
       <span class="tracking-tight">{t.siteName}</span>
     </a>
 
-    <nav class="hidden md:flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 p-1" aria-label="Main Navigation">
+    <nav id="desktop-nav" class="relative hidden md:flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 p-1" aria-label="Main Navigation">
+      <span id="nav-active-pill" aria-hidden="true"></span>
       {navItems.map((item) => (
         <a
           href={item.href}
+          data-nav-link={item.href}
           class:list={[
-            "rounded-full px-3.5 py-1 text-sm font-medium transition-colors",
+            "relative z-10 rounded-full px-3.5 py-1 text-sm font-medium transition-colors duration-200",
             isActive(item.href)
-              ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+              ? "text-[var(--accent)]"
               : "text-[var(--text-muted)] hover:text-[var(--text)]"
           ]}
         >
@@ -77,6 +83,8 @@ function isActive(href: string): boolean {
 
       <a
         href={switchUrl}
+        data-lang-switch
+        data-other-lang={otherLang}
         class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors"
         aria-label={t.langSwitchLabel}
       >
@@ -179,8 +187,9 @@ function isActive(href: string): boolean {
       {navItems.map((item) => (
         <a
           href={item.href}
+          data-mobile-nav-link={item.href}
           class:list={[
-            "rounded-lg px-3 py-2 text-sm font-medium",
+            "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
             isActive(item.href)
               ? "bg-[var(--accent-soft)] text-[var(--accent)]"
               : "text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)]"
@@ -196,7 +205,26 @@ function isActive(href: string): boolean {
 <script is:inline>
   (() => {
     const order = ["dark", "light", "system"];
-    const apply = (mode) => {
+    const normPath = (p) => String(p || "/").replace(/\/+$/, "") || "/";
+
+    const matchesNav = (pathname, href) => {
+      const nc = normPath(pathname);
+      const nh = normPath(href);
+      if (nh === "/" || nh === "/en") return nc === nh;
+      return nc === nh || nc.startsWith(nh + "/");
+    };
+
+    const computeSwitchUrl = (pathname, targetLang) => {
+      const clean = normPath(pathname);
+      const isEn = clean === "/en" || clean.startsWith("/en/");
+      const bare = isEn ? clean.slice(3) || "/" : clean;
+      if (targetLang === "en") return bare === "/" ? "/en/" : "/en" + bare + "/";
+      return bare === "/" ? "/" : bare + "/";
+    };
+
+    const getCurrentTheme = () => localStorage.getItem("olenyeva-theme") || "dark";
+
+    const applyTheme = (mode) => {
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       const isDark = mode === "dark" || (mode === "system" && prefersDark);
       document.documentElement.classList.toggle("dark", isDark);
@@ -206,36 +234,26 @@ function isActive(href: string): boolean {
       });
     };
 
-    const current = () => localStorage.getItem("olenyeva-theme") || "dark";
-    apply(current());
+    const closeMobileDrawer = () => {
+      const menuBtn = document.getElementById("mobile-menu-btn");
+      const drawer = document.getElementById("mobile-nav-drawer");
+      if (drawer && !drawer.classList.contains("hidden")) {
+        drawer.classList.add("hidden");
+      }
+      if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    };
 
-    const btn = document.getElementById("theme-toggle-btn");
-    if (btn) {
-      btn.addEventListener("click", () => {
-        const next = order[(order.indexOf(current()) + 1) % order.length];
-        localStorage.setItem("olenyeva-theme", next);
-        apply(next);
-      });
-    }
-
-    const menuBtn = document.getElementById("mobile-menu-btn");
-    const drawer = document.getElementById("mobile-nav-drawer");
-    if (menuBtn && drawer) {
-      menuBtn.setAttribute("aria-expanded", "false");
-      menuBtn.addEventListener("click", () => {
-        const isHidden = drawer.classList.toggle("hidden");
-        menuBtn.setAttribute("aria-expanded", String(!isHidden));
-      });
-    }
-
-    // FX Menu Controls
-    const fxWrap = document.getElementById("fx-menu-wrap");
-    const fxBtn = document.getElementById("fx-menu-btn");
-    const fxDropdown = document.getElementById("fx-dropdown");
-    const fxOptionBtns = Array.from(document.querySelectorAll("[data-fx-option]"));
-    const fxBadge = document.querySelector("[data-active-fx-badge]");
+    const closeFxMenu = () => {
+      const fxBtn = document.getElementById("fx-menu-btn");
+      const fxDropdown = document.getElementById("fx-dropdown");
+      if (fxDropdown) fxDropdown.classList.add("hidden");
+      if (fxBtn) fxBtn.setAttribute("aria-expanded", "false");
+    };
 
     const syncFxMenuUI = (pref, active) => {
+      const fxBtn = document.getElementById("fx-menu-btn");
+      const fxOptionBtns = document.querySelectorAll("[data-fx-option]");
+      const fxBadge = document.querySelector("[data-active-fx-badge]");
       if (fxBtn) {
         const isOff = pref === "off" || active === "off";
         fxBtn.classList.toggle("text-[var(--accent)]", !isOff);
@@ -243,7 +261,7 @@ function isActive(href: string): boolean {
       }
       if (fxBadge && window.__olenyevaFx) {
         const labels = window.__olenyevaFx.getState().labels;
-        fxBadge.textContent = pref === "random" && labels[active] ? labels[active] : fxBadge.textContent;
+        if (pref === "random" && labels[active]) fxBadge.textContent = labels[active];
       }
       fxOptionBtns.forEach((opt) => {
         const key = opt.getAttribute("data-fx-option");
@@ -255,19 +273,96 @@ function isActive(href: string): boolean {
       });
     };
 
-    if (fxBtn && fxDropdown) {
-      const closeFxMenu = () => {
-        fxDropdown.classList.add("hidden");
-        fxBtn.setAttribute("aria-expanded", "false");
-      };
+    const syncNavToPath = (pathname, animate) => {
+      const langLink = document.querySelector("[data-lang-switch]");
+      if (langLink) {
+        const otherLang = langLink.getAttribute("data-other-lang") === "en" ? "en" : "zh";
+        langLink.setAttribute("href", computeSwitchUrl(pathname, otherLang));
+      }
 
-      fxBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const isHidden = fxDropdown.classList.toggle("hidden");
-        fxBtn.setAttribute("aria-expanded", String(!isHidden));
+      document.querySelectorAll("[data-mobile-nav-link]").forEach((el) => {
+        const href = el.getAttribute("data-mobile-nav-link") || "";
+        const active = matchesNav(pathname, href);
+        el.classList.toggle("bg-[var(--accent-soft)]", active);
+        el.classList.toggle("text-[var(--accent)]", active);
+        el.classList.toggle("text-[var(--text-muted)]", !active);
+        el.classList.toggle("hover:bg-[var(--surface-muted)]", !active);
+        el.classList.toggle("hover:text-[var(--text)]", !active);
       });
 
-      fxOptionBtns.forEach((opt) => {
+      const nav = document.getElementById("desktop-nav");
+      const pill = document.getElementById("nav-active-pill");
+      const links = Array.from(document.querySelectorAll("[data-nav-link]"));
+      let activeLink = null;
+      links.forEach((el) => {
+        const href = el.getAttribute("data-nav-link") || "";
+        const active = matchesNav(pathname, href);
+        if (active) activeLink = el;
+        el.classList.toggle("text-[var(--accent)]", active);
+        el.classList.toggle("text-[var(--text-muted)]", !active);
+        el.classList.toggle("hover:text-[var(--text)]", !active);
+      });
+
+      if (!nav || !(pill instanceof HTMLElement)) return;
+      if (!(activeLink instanceof HTMLElement) || nav.offsetParent === null) {
+        pill.style.opacity = "0";
+        return;
+      }
+
+      const alreadyReady = pill.classList.contains("nav-pill-ready");
+      if (!animate || !alreadyReady) {
+        pill.classList.remove("nav-pill-ready");
+      }
+
+      pill.style.width = `${activeLink.offsetWidth}px`;
+      pill.style.transform = `translate3d(${activeLink.offsetLeft}px, 0, 0)`;
+      pill.style.opacity = "1";
+
+      if (!animate || !alreadyReady) {
+        requestAnimationFrame(() => {
+          pill.classList.add("nav-pill-ready");
+        });
+      }
+    };
+
+    const initHeaderDOM = (animatePill) => {
+      applyTheme(getCurrentTheme());
+
+      const btn = document.getElementById("theme-toggle-btn");
+      if (btn && btn.dataset.bound !== "1") {
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          const next = order[(order.indexOf(getCurrentTheme()) + 1) % order.length];
+          localStorage.setItem("olenyeva-theme", next);
+          applyTheme(next);
+        });
+      }
+
+      const menuBtn = document.getElementById("mobile-menu-btn");
+      const drawer = document.getElementById("mobile-nav-drawer");
+      if (menuBtn && drawer && menuBtn.dataset.bound !== "1") {
+        menuBtn.dataset.bound = "1";
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.addEventListener("click", () => {
+          const isHidden = drawer.classList.toggle("hidden");
+          menuBtn.setAttribute("aria-expanded", String(!isHidden));
+        });
+      }
+
+      const fxBtn = document.getElementById("fx-menu-btn");
+      const fxDropdown = document.getElementById("fx-dropdown");
+      if (fxBtn && fxDropdown && fxBtn.dataset.bound !== "1") {
+        fxBtn.dataset.bound = "1";
+        fxBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isHidden = fxDropdown.classList.toggle("hidden");
+          fxBtn.setAttribute("aria-expanded", String(!isHidden));
+        });
+      }
+
+      document.querySelectorAll("[data-fx-option]").forEach((opt) => {
+        if (opt.dataset.bound === "1") return;
+        opt.dataset.bound = "1";
         opt.addEventListener("click", () => {
           const key = opt.getAttribute("data-fx-option");
           if (key && window.__olenyevaFx) {
@@ -278,7 +373,28 @@ function isActive(href: string): boolean {
         });
       });
 
+      if (window.__olenyevaFx) {
+        const s = window.__olenyevaFx.getState();
+        syncFxMenuUI(s.pref, s.active);
+      } else {
+        syncFxMenuUI(
+          document.documentElement.dataset.fx || "random",
+          document.documentElement.dataset.fxActive || "lattice"
+        );
+      }
+
+      syncNavToPath(window.location.pathname, animatePill);
+    };
+
+    window.__olenyevaSyncHeader = (animatePill) => initHeaderDOM(Boolean(animatePill));
+
+    initHeaderDOM(false);
+
+    if (!window.__olenyevaHeaderGlobalBound) {
+      window.__olenyevaHeaderGlobalBound = true;
+
       document.addEventListener("click", (e) => {
+        const fxWrap = document.getElementById("fx-menu-wrap");
         if (fxWrap && e.target instanceof Node && !fxWrap.contains(e.target)) {
           closeFxMenu();
         }
@@ -294,15 +410,21 @@ function isActive(href: string): boolean {
         }
       });
 
-      if (window.__olenyevaFx) {
-        const s = window.__olenyevaFx.getState();
-        syncFxMenuUI(s.pref, s.active);
-      } else {
-        syncFxMenuUI(
-          document.documentElement.dataset.fx || "random",
-          document.documentElement.dataset.fxActive || "lattice"
-        );
-      }
+      window.addEventListener("resize", () => {
+        syncNavToPath(window.location.pathname, false);
+      });
+
+      document.addEventListener("astro:before-preparation", (e) => {
+        closeMobileDrawer();
+        closeFxMenu();
+        if (e && e.to && typeof e.to.pathname === "string") {
+          syncNavToPath(e.to.pathname, true);
+        }
+      });
+
+      document.addEventListener("astro:page-load", () => {
+        initHeaderDOM(true);
+      });
     }
   })();
 </script>

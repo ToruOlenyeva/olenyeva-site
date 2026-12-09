@@ -6,6 +6,10 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   site: "https://olenyeva.top",
   output: "static",
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover"
+  },
   integrations: [mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()]

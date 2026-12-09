@@ -433,3 +433,114 @@ html[data-fx="off"] .live-dot::before {
   background-color: var(--surface-muted);
   font-weight: 600;
 }
+
+/* Sliding Top-Nav Capsule Pill */
+#nav-active-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 9999px;
+  background-color: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width;
+}
+
+#nav-active-pill.nav-pill-ready {
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+html[data-fx="off"] #nav-active-pill.nav-pill-ready {
+  transition:
+    transform 0.16s ease,
+    width 0.16s ease,
+    opacity 0.12s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #nav-active-pill.nav-pill-ready {
+    transition:
+      transform 0.16s ease,
+      width 0.16s ease,
+      opacity 0.12s ease;
+  }
+}
+
+/* Soft Route Loading Overlay & Frosted Spinner */
+@keyframes olenyeva-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#site-main {
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+html.is-nav-pending #site-main {
+  opacity: 0.72;
+}
+
+html.is-nav-loading #site-main {
+  opacity: 0.34;
+  filter: blur(1.5px);
+}
+
+html[data-fx="off"].is-nav-loading #site-main {
+  filter: none;
+}
+
+#route-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+html.is-nav-loading #route-loader {
+  opacity: 1;
+}
+
+.route-loader-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--card-shadow);
+  transform: scale(0.9);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.is-nav-loading .route-loader-pill {
+  transform: scale(1);
+}
+
+.route-spinner {
+  width: 22px;
+  height: 22px;
+  animation: olenyeva-spin 0.78s linear infinite;
+}
+
+.route-spinner-track {
+  stroke: var(--border-strong);
+}
+
+.route-spinner-arc {
+  stroke: var(--accent);
+}
