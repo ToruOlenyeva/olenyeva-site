@@ -16,6 +16,11 @@ draft: false
 ## 一、 为什么一定要和 ACP 宿主物理隔离？
 
 1. <b>零侵入接入任意客户端</b>：只要目标客户端能以官方原版 `agy acp` 启动，只需多传一个 `--cloud_code_endpoint http://relay-host:8091` 参数，代理层就会无缝接管上游 CloudCode 请求，与 `open-terminal` 或任何界面框架完全解耦。
+
+```bash
+docker compose up -d
+agy acp --cloud_code_endpoint http://127.0.0.1:8091
+```
 2. <b>平等账号池，零账号即透明直通</b>：去掉「主号 / 副号 / 槽位 ID」的人为约束，所有账号直接以邮箱标识平等入池。即使账号池清空到 `0` 个，代理依然保持稳态，自动切换为透明直通上游。
 3. <b>极低资源开销</b>：全仓纯 Node.js 22 ESM 实现，<b>零外部 npm 依赖</b>，基于 `node:22-alpine` 构建的容器常驻内存仅约 20–25 MiB。
 

@@ -18,39 +18,71 @@ const t = uiText[lang];
       <p class="mt-2 text-base text-[var(--text-muted)]">{t.sections.aboutSubtitle}</p>
     </div>
 
-    <div class="mt-8 space-y-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 text-sm leading-relaxed text-[var(--text)]">
+    <div class="fx-card mt-8 space-y-6 rounded-2xl p-6 sm:p-8 text-sm leading-relaxed text-[var(--text)]" data-tilt="soft">
       {lang === "zh" ? (
         <>
           <p>
-            你好，我是 <b>Toru Olenyeva</b>。平时围绕三个方向折腾系统工程与实用工具：<b>AI 智能体运维基础设施</b>、<b>零外部依赖原生桌面/移动工具</b>，以及<b>高可用异地家庭实验室架构</b>。
+            你好，我是 <b>Toru Olenyeva</b>。目前公开开源的工程实践主要聚焦在三个方向：<b>AI 智能体算力路由与运行时门禁</b>、<b>免 Root Android 通行密钥底层工具</b>，以及<b>高可用网络分流编排服务</b>。
           </p>
           <p>
-            我偏爱边界清晰、无冗余依赖的软件设计：服务端用纯 Node.js ESM 与 Docker 解耦跑在边缘节点，桌面控制台基于 Tauri v2 + Rust 构建，移动小工具则尽量做到免 Root 与零多余权限。所有公开项目均默认配备中英双语文档，并在本地或真实硬件环境中完成全链路验证后才开放源码。
+            我偏爱边界清晰、无冗余依赖的软件设计：Docker 服务优先用纯 Node.js ESM 实现且零外部 npm 依赖，桌面代理插件坚持本地只读与防破坏护栏，移动小工具则严格做到免 Root 与零网络权限。
           </p>
           <p>
-            本站点通过 Astro 构建为纯静态产物部署在 Cloudflare Pages，代码与博文统一以 Git 为唯一事实源驱动自动发布，后续视频演示与实战复盘也会同步在此汇总。
+            所有公开仓库均默认配备中英双语文档，并在真实硬件与自动化验证通过后再对外开放；本站点也严格遵循这一原则，仅展示已正式开源的工具与实战复盘。
           </p>
         </>
       ) : (
         <>
           <p>
-            Hi, I am <b>Toru Olenyeva</b>. My engineering focus spans three areas: <b>AI agent operational tooling</b>, <b>zero-bloat native desktop and mobile utilities</b>, and <b>resilient self-hosted homelab infrastructure</b>.
+            Hi, I am <b>Toru Olenyeva</b>. My public open-source work focuses on three engineering pillars: <b>AI agent compute routing and safety hooks</b>, <b>rootless Android Passkey tooling</b>, and <b>declarative network rule orchestration</b>.
           </p>
           <p>
-            I prefer clean architectural boundaries over heavy frameworks: standalone Node.js ESM services with zero third-party npm packages, Tauri v2 + Rust cross-platform control planes, and rootless Android system tools that request only strictly necessary permissions.
+            I prefer explicit boundaries over framework bloat: standalone Node.js ESM services with zero third-party npm packages, safety-gated workspace plugins, and rootless Android utilities requesting zero network permissions.
           </p>
           <p>
-            This site is built as static HTML with Astro and deployed on Cloudflare Pages from a Git single source of truth, hosting open-source releases and technical deep dives.
+            Every public repository ships with bilingual documentation and hardware-verified behavior. This static site follows the same rule: only released, publicly auditable work is published here.
           </p>
         </>
       )}
 
-      <div class="flex flex-wrap gap-3 pt-2 border-t border-[var(--border)]">
+      <div class="grid gap-3 sm:grid-cols-3 pt-2">
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
+            <Icon name="server" class="w-4 h-4" />
+            <span>{lang === "zh" ? "AI 运行时基建" : "AI Runtime Infra"}</span>
+          </div>
+          <p class="mt-1.5 text-xs text-[var(--text-muted)]">
+            {lang === "zh" ? "ACP 算力路由、配额监控、零信任钩子" : "ACP routers, quota panels & safety hooks"}
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
+            <Icon name="smartphone" class="w-4 h-4" />
+            <span>{lang === "zh" ? "Android 零权限工具" : "Rootless Android"}</span>
+          </div>
+          <p class="mt-1.5 text-xs text-[var(--text-muted)]">
+            {lang === "zh" ? "免 Root / 免 Shizuku 通行密钥面板" : "Zero-network Passkey provider switchers"}
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
+            <Icon name="network" class="w-4 h-4" />
+            <span>{lang === "zh" ? "网络策略编排" : "Rule Tooling"}</span>
+          </div>
+          <p class="mt-1.5 text-xs text-[var(--text-muted)]">
+            {lang === "zh" ? "Mihomo .yaml 与 Subconverter .ini 构建" : "Dual-format Mihomo & Subconverter profiles"}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3 pt-4 border-t border-[var(--border)]">
         <a
           href="https://github.com/ToruOlenyeva"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--accent)]"
+          class="fx-magnetic inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-muted)] px-4 py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--accent)]"
         >
           <Icon name="github" class="w-4 h-4" />
           <span>GitHub · @ToruOlenyeva</span>

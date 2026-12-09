@@ -1,0 +1,236 @@
+---
+import { getCollection } from "astro:content";
+import { projects } from "../data/projects";
+import { localePrefix, postSlug, switchLocalePath, uiText, type Locale } from "../i18n/ui";
+import Icon from "./Icon.astro";
+
+interface Props {
+  lang: Locale;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const t = uiText[lang];
+const prefix = localePrefix(lang);
+const otherLang: Locale = lang === "zh" ? "en" : "zh";
+const switchUrl = switchLocalePath(currentPath, otherLang);
+
+const posts = (await getCollection("blog", (e) => e.data.lang === lang && !e.data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const items = [
+  ...projects.map((p) => ({
+    group: t.cmdk.groupProjects,
+    title: p.name,
+    sub: p.summary[lang],
+    href: p.repo,
+    external: true,
+    action: ""
+  })),
+  ...posts.map((post) => ({
+    group: t.cmdk.groupPosts,
+    title: post.data.title,
+    sub: post.data.description,
+    href: `${prefix}/blog/${postSlug(post.id)}/`,
+    external: false,
+    action: ""
+  })),
+  {
+    group: t.cmdk.groupActions,
+    title: t.cmdk.actionTheme,
+    sub: "Dark / Light / System",
+    href: "",
+    external: false,
+    action: "theme"
+  },
+  {
+    group: t.cmdk.groupActions,
+    title: t.cmdk.actionLang,
+    sub: switchUrl,
+    href: switchUrl,
+    external: false,
+    action: ""
+  },
+  {
+    group: t.cmdk.groupActions,
+    title: t.cmdk.actionGithub,
+    sub: "github.com/ToruOlenyeva",
+    href: "https://github.com/ToruOlenyeva",
+    external: true,
+    action: ""
+  },
+  {
+    group: t.cmdk.groupActions,
+    title: t.cmdk.actionRss,
+    sub: `${prefix}/rss.xml`,
+    href: `${prefix}/rss.xml`,
+    external: false,
+    action: ""
+  }
+];
+---
+
+<div
+  id="cmdk-modal"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/65 px-4 pt-20 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t.searchShortcut}
+>
+  <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+      <Icon name="search" class="w-4 h-4 shrink-0 text-[var(--accent)]" />
+      <input
+        id="cmdk-input"
+        type="text"
+        autocomplete="off"
+        placeholder={t.cmdk.placeholder}
+        class="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
+      />
+      <button
+        id="cmdk-close"
+        type="button"
+        class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+      >
+        {t.cmdk.esc}
+      </button>
+    </div>
+
+    <div id="cmdk-list" class="max-h-96 overflow-y-auto p-2 space-y-1">
+      {items.map((item, idx) => (
+        <button
+          type="button"
+          data-cmdk-item
+          data-index={idx}
+          data-search={`${item.group} ${item.title} ${item.sub}`.toLowerCase()}
+          data-href={item.href}
+          data-external={item.external ? "true" : "false"}
+          data-action={item.action}
+          class="cmdk-row flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--accent-soft)] cursor-pointer"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]">
+                {item.group}
+              </span>
+              <span class="truncate text-sm font-medium text-[var(--text)]">{item.title}</span>
+            </div>
+            <p class="mt-0.5 truncate text-xs text-[var(--text-muted)]">{item.sub}</p>
+          </div>
+          <Icon name={item.external ? "arrow-up-right" : "chevron-right"} class="w-3.5 h-3.5 shrink-0 text-[var(--text-muted)]" />
+        </button>
+      ))}
+      <p id="cmdk-empty" class="hidden py-8 text-center text-sm text-[var(--text-muted)]">
+        {t.cmdk.empty}
+      </p>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById("cmdk-modal");
+    const input = document.getElementById("cmdk-input");
+    const closeBtn = document.getElementById("cmdk-close");
+    const emptyEl = document.getElementById("cmdk-empty");
+    if (!modal || !(input instanceof HTMLInputElement)) return;
+
+    const rows = Array.from(document.querySelectorAll("[data-cmdk-item]"));
+    let activeIdx = 0;
+
+    const visibleRows = () => rows.filter((el) => !el.classList.contains("hidden"));
+
+    const highlight = () => {
+      const vis = visibleRows();
+      rows.forEach((r) => r.classList.remove("bg-[var(--accent-soft)]"));
+      if (vis.length > 0) {
+        activeIdx = Math.max(0, Math.min(activeIdx, vis.length - 1));
+        vis[activeIdx].classList.add("bg-[var(--accent-soft)]");
+        vis[activeIdx].scrollIntoView({ block: "nearest" });
+      }
+    };
+
+    const filterRows = () => {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((row) => {
+        const hay = row.getAttribute("data-search") || "";
+        const match = !q || hay.includes(q);
+        row.classList.toggle("hidden", !match);
+        if (match) shown++;
+      });
+      if (emptyEl) emptyEl.classList.toggle("hidden", shown > 0);
+      activeIdx = 0;
+      highlight();
+    };
+
+    const openModal = () => {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      input.value = "";
+      filterRows();
+      setTimeout(() => input.focus(), 10);
+    };
+
+    const closeModal = () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    const triggerRow = (row) => {
+      const action = row.getAttribute("data-action");
+      const href = row.getAttribute("data-href");
+      const external = row.getAttribute("data-external") === "true";
+      closeModal();
+      if (action === "theme") {
+        document.getElementById("theme-toggle-btn")?.click();
+      } else if (href) {
+        if (external) window.open(href, "_blank", "noopener,noreferrer");
+        else window.location.href = href;
+      }
+    };
+
+    document.querySelectorAll("[data-open-cmdk]").forEach((btn) => {
+      btn.addEventListener("click", openModal);
+    });
+
+    closeBtn?.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    input.addEventListener("input", filterRows);
+
+    rows.forEach((row) => {
+      row.addEventListener("click", () => triggerRow(row));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (modal.classList.contains("hidden")) openModal();
+        else closeModal();
+        return;
+      }
+      if (modal.classList.contains("hidden")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        activeIdx++;
+        highlight();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        activeIdx--;
+        highlight();
+      } else if (e.key === "Enter") {
+        const vis = visibleRows();
+        if (vis[activeIdx]) {
+          e.preventDefault();
+          triggerRow(vis[activeIdx]);
+        }
+      }
+    });
+  })();
+</script>

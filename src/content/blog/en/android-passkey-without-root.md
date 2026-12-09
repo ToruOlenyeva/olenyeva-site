@@ -19,6 +19,10 @@ When an application touches system credential routing, minimalism is the stronge
 
 1. <b>Zero `INTERNET` Permission</b>: The manifest deliberately omits network access altogether. A local credential toggle has zero reason to touch sockets, making security auditing trivial.
 2. <b>No Root and No Background Shizuku Daemon</b>: A single one-time ADB grant (`WRITE_SECURE_SETTINGS`) gives persistent access across reboots—even after disabling Developer Options afterwards.
+
+```bash
+adb shell pm grant com.olenyeva.credswitcher android.permission.WRITE_SECURE_SETTINGS
+```
 3. <b>Lean Native Packaging</b>: Built cleanly with the Android SDK and OpenJDK without bloated analytics dependencies.
 
 ## 2. How It Works Under the Hood

@@ -19,6 +19,10 @@ draft: false
 
 1. <b>绝不申请网络权限</b>：在 `AndroidManifest.xml` 里完全不声明 `INTERNET` 权限。一个管理通行密钥切换的开关面板，从根上就不该有联网发包的物理能力，任何用户反编译就能审计放心。
 2. <b>不依赖 Root 与常驻 Shizuku 服务</b>：只需通过电脑端一行一次性 `adb shell pm grant ... android.permission.WRITE_SECURE_SETTINGS` 授权即可永久生效；此后哪怕关闭「开发者选项」和重启手机，系统级配置读写依然稳定工作。
+
+```bash
+adb shell pm grant com.olenyeva.credswitcher android.permission.WRITE_SECURE_SETTINGS
+```
 3. <b>零 Gradle 直编精简产物</b>：直接对接 Android SDK 工具链与 OpenJDK 编译轻量原生 APK，无多余第三方追踪 SDK。
 
 ## 二、 核心实现思路

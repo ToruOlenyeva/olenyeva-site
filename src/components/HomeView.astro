@@ -14,83 +14,255 @@ interface Props {
 const { lang } = Astro.props;
 const t = uiText[lang];
 const prefix = localePrefix(lang);
-const featured = projects.filter((p) => p.featured).slice(0, 6);
+
 const posts = (await getCollection("blog", (e) => e.data.lang === lang && !e.data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 4);
+
+const spotlightTabs = [
+  projects[0],
+  projects[1],
+  projects[2]
+];
+
+const spanClasses = [
+  "md:col-span-7",
+  "md:col-span-5",
+  "md:col-span-4",
+  "md:col-span-4",
+  "md:col-span-4",
+  "md:col-span-12"
+];
 ---
 
 <BaseLayout lang={lang} title={`${t.siteName} — ${t.siteTagline}`}>
-  <section class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
-    <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1 text-xs font-medium text-[var(--accent)]">
-      <Icon name="terminal" class="w-3.5 h-3.5" />
-      <span>{t.hero.badge}</span>
-    </div>
+  <!-- Interactive Hero Stage -->
+  <section class="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)]/80 p-6 sm:p-10 shadow-2xl">
+    <canvas id="hero-canvas" class="pointer-events-none absolute inset-0 z-0 opacity-90" aria-hidden="true"></canvas>
 
-    <h1 class="mt-4 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
-      {t.hero.title}
-    </h1>
+    <div class="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
+      <div class="min-w-0 lg:col-span-7">
+        <div class="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-muted)]/90 px-3.5 py-1 text-xs font-mono font-medium text-[var(--accent)]">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>{t.hero.badge}</span>
+        </div>
 
-    <p class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--text-muted)]">
-      {t.hero.subtitle}
-    </p>
+        <h1 class="mt-5 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.12]">
+          {t.hero.titleLead}
+          <span class="hero-gradient-text block sm:inline">
+            {t.hero.titleAccent}
+          </span>
+        </h1>
 
-    <div class="mt-7 flex flex-wrap gap-3">
-      <a
-        href={`${prefix}/projects/`}
-        class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
-      >
-        <Icon name="layers" class="w-4 h-4" />
-        <span>{t.hero.ctaProjects}</span>
-      </a>
-      <a
-        href={`${prefix}/blog/`}
-        class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--accent)]"
-      >
-        <Icon name="book" class="w-4 h-4" />
-        <span>{t.hero.ctaBlog}</span>
-      </a>
-      <a
-        href="https://github.com/ToruOlenyeva"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-sm font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
-      >
-        <Icon name="github" class="w-4 h-4" />
-        <span>{t.hero.ctaGithub}</span>
-      </a>
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+          {t.hero.subtitle}
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href={`${prefix}/projects/`}
+            class="fx-magnetic inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[var(--accent-hover)] shadow-lg shadow-sky-500/20"
+          >
+            <Icon name="layers" class="w-4 h-4" />
+            <span>{t.hero.ctaProjects}</span>
+          </a>
+          <a
+            href={`${prefix}/blog/`}
+            class="fx-magnetic inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]/90 px-5 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--accent)]"
+          >
+            <Icon name="book" class="w-4 h-4" />
+            <span>{t.hero.ctaBlog}</span>
+          </a>
+          <a
+            href="https://github.com/ToruOlenyeva"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="fx-magnetic inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/85 px-4 py-2.5 text-sm font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
+          >
+            <Icon name="github" class="w-4 h-4" />
+            <span>{t.hero.ctaGithub}</span>
+          </a>
+        </div>
+
+        <div class="mt-8 grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-6 max-w-lg">
+          {t.hero.stats.map((item) => (
+            <div>
+              <p class="font-mono text-lg sm:text-xl font-bold tracking-tight text-[var(--text)]">{item.value}</p>
+              <p class="mt-0.5 text-xs text-[var(--text-muted)]">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Interactive Architecture & Quick Command Console -->
+      <div class="min-w-0 lg:col-span-5">
+        <div class="fx-card rounded-2xl p-4 sm:p-5 backdrop-blur-md" data-tilt="soft">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80" aria-hidden="true"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80" aria-hidden="true"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80" aria-hidden="true"></span>
+              <span class="ml-1 font-mono text-xs font-medium text-[var(--text-muted)]">
+                {t.hero.terminalTitle}
+              </span>
+            </div>
+            <Icon name="sparkles" class="w-3.5 h-3.5 text-[var(--accent)]" />
+          </div>
+
+          <div class="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Spotlight repositories">
+            {spotlightTabs.map((item, idx) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === 0 ? "true" : "false"}
+                data-hero-tab={item.id}
+                class:list={[
+                  "hero-tab-btn rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium transition-colors cursor-pointer",
+                  idx === 0
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/40"
+                    : "border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                ]}
+              >
+                {item.id}
+              </button>
+            ))}
+          </div>
+
+          {spotlightTabs.map((item, idx) => (
+            <div
+              data-hero-panel={item.id}
+              class:list={["mt-4 space-y-3", idx !== 0 && "hidden"]}
+            >
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-semibold text-[var(--text)]">{item.name}</p>
+                <a
+                  href={item.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline shrink-0"
+                >
+                  <span>{t.hero.openRepo}</span>
+                  <Icon name="arrow-up-right" class="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              {item.flow && (
+                <div class="grid grid-cols-2 gap-1.5">
+                  {item.flow[lang].map((step, sIdx) => (
+                    <div class="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/80 px-2.5 py-1.5 text-[11px] font-medium text-[var(--text)]">
+                      <span class="font-mono text-[10px] text-[var(--accent)]">0{sIdx + 1}</span>
+                      <span class="truncate">{step}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)]/80 p-3">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">SHELL</span>
+                  <button
+                    type="button"
+                    data-copy-cmd={item.quickCmd}
+                    data-label={t.hero.copyLabel}
+                    data-copied={t.hero.copiedLabel}
+                    class="hero-copy-btn inline-flex items-center gap-1 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)] cursor-pointer transition-colors"
+                  >
+                    <Icon name="copy" class="w-3 h-3" />
+                    <span>{t.hero.copyLabel}</span>
+                  </button>
+                </div>
+                <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-[var(--accent)]"><code>$ {item.quickCmd}</code></pre>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="mt-12">
-    <div class="flex items-center justify-between gap-4">
-      <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">{t.sections.featuredProjects}</h2>
+  <!-- Asymmetric Bento Grid: Public Open Source -->
+  <section class="mt-14">
+    <div class="reveal flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">{t.sections.featuredProjects}</h2>
+        <p class="mt-1 text-sm text-[var(--text-muted)]">{t.sections.featuredSubtitle}</p>
+      </div>
       <a href={`${prefix}/projects/`} class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
         <span>{t.sections.viewAllProjects}</span>
         <Icon name="chevron-right" class="w-4 h-4" />
       </a>
     </div>
 
-    <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {featured.map((project) => (
-        <ProjectCard project={project} lang={lang} />
+    <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-12">
+      {projects.map((project, idx) => (
+        <div class:list={["min-w-0 flex", spanClasses[idx] || "md:col-span-4"]}>
+          <ProjectCard
+            project={project}
+            lang={lang}
+            layout={idx < 2 ? "featured" : idx === 5 ? "wide" : "standard"}
+          />
+        </div>
       ))}
     </div>
   </section>
 
-  <section class="mt-12">
-    <div class="flex items-center justify-between gap-4">
-      <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">{t.sections.latestPosts}</h2>
+  <!-- Latest Engineering Posts -->
+  <section class="mt-16">
+    <div class="reveal flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">{t.sections.latestPosts}</h2>
+        <p class="mt-1 text-sm text-[var(--text-muted)]">{t.sections.latestSubtitle}</p>
+      </div>
       <a href={`${prefix}/blog/`} class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
         <span>{t.sections.viewAllPosts}</span>
         <Icon name="chevron-right" class="w-4 h-4" />
       </a>
     </div>
 
-    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
       {posts.map((entry) => (
         <PostCard entry={entry} lang={lang} />
       ))}
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    const tabBtns = Array.from(document.querySelectorAll("[data-hero-tab]"));
+    const panels = Array.from(document.querySelectorAll("[data-hero-panel]"));
+    const activeClasses = ["bg-[var(--accent-soft)]", "text-[var(--accent)]", "border", "border-[var(--accent)]/40"];
+    const idleClasses = ["border", "border-[var(--border)]", "bg-[var(--surface-muted)]", "text-[var(--text-muted)]"];
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-hero-tab");
+        tabBtns.forEach((b) => {
+          const isMatch = b.getAttribute("data-hero-tab") === target;
+          b.setAttribute("aria-selected", String(isMatch));
+          activeClasses.forEach((c) => b.classList.toggle(c, isMatch));
+          idleClasses.forEach((c) => b.classList.toggle(c, !isMatch));
+        });
+        panels.forEach((p) => {
+          p.classList.toggle("hidden", p.getAttribute("data-hero-panel") !== target);
+        });
+      });
+    });
+
+    document.querySelectorAll(".hero-copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const cmd = btn.getAttribute("data-copy-cmd") || "";
+        const label = btn.getAttribute("data-label") || "Copy";
+        const copied = btn.getAttribute("data-copied") || "Copied";
+        const span = btn.querySelector("span");
+        try {
+          await navigator.clipboard.writeText(cmd);
+          if (span) span.textContent = copied;
+          setTimeout(() => {
+            if (span) span.textContent = label;
+          }, 1400);
+        } catch {}
+      });
+    });
+  })();
+</script>

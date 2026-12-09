@@ -10,17 +10,77 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = uiText[lang];
+
+const counts = {
+  all: projects.length,
+  ai: projects.filter((p) => p.category === "ai").length,
+  mobile: projects.filter((p) => p.category === "mobile").length,
+  network: projects.filter((p) => p.category === "network").length
+};
+
+const tabs = [
+  { key: "all", label: t.filters.all, count: counts.all },
+  { key: "ai", label: t.filters.ai, count: counts.ai },
+  { key: "mobile", label: t.filters.mobile, count: counts.mobile },
+  { key: "network", label: t.filters.network, count: counts.network }
+];
 ---
 
 <BaseLayout lang={lang} title={`${t.sections.allProjectsTitle} — ${t.siteName}`} description={t.sections.allProjectsSubtitle}>
   <div class="border-b border-[var(--border)] pb-6">
     <h1 class="text-3xl font-bold tracking-tight text-[var(--text)]">{t.sections.allProjectsTitle}</h1>
     <p class="mt-2 text-base text-[var(--text-muted)]">{t.sections.allProjectsSubtitle}</p>
+
+    <div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label={t.sections.allProjectsTitle}>
+      {tabs.map((tab, idx) => (
+        <button
+          type="button"
+          data-filter-btn={tab.key}
+          aria-pressed={idx === 0 ? "true" : "false"}
+          class:list={[
+            "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+            idx === 0
+              ? "border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)]"
+              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--accent)]/40 hover:text-[var(--text)]"
+          ]}
+        >
+          <span>{tab.label}</span>
+          <span class="rounded-full bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[10px]">
+            {tab.count}
+          </span>
+        </button>
+      ))}
+    </div>
   </div>
 
-  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div id="projects-filter-grid" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {projects.map((project) => (
       <ProjectCard project={project} lang={lang} />
     ))}
   </div>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btns = Array.from(document.querySelectorAll("[data-filter-btn]"));
+    const cards = Array.from(document.querySelectorAll("#projects-filter-grid > [data-category]"));
+    const active = ["border-[var(--accent)]/50", "bg-[var(--accent-soft)]", "text-[var(--accent)]"];
+    const idle = ["border-[var(--border)]", "bg-[var(--surface)]", "text-[var(--text-muted)]"];
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cat = btn.getAttribute("data-filter-btn");
+        btns.forEach((b) => {
+          const on = b.getAttribute("data-filter-btn") === cat;
+          b.setAttribute("aria-pressed", String(on));
+          active.forEach((c) => b.classList.toggle(c, on));
+          idle.forEach((c) => b.classList.toggle(c, !on));
+        });
+        cards.forEach((card) => {
+          const match = cat === "all" || card.getAttribute("data-category") === cat;
+          card.classList.toggle("hidden", !match);
+        });
+      });
+    });
+  })();
+</script>

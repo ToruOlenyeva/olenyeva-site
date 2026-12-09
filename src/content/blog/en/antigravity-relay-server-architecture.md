@@ -16,6 +16,11 @@ To keep runtimes clean and replaceable, I extracted account pooling and quota ro
 ## 1. Why Strict Decoupling Matters
 
 1. <b>Works with Any ACP Host</b>: Any process running the official unmodified `agy acp` binary integrates immediately via `--cloud_code_endpoint http://relay-host:8091`. Zero framework patches required.
+
+```bash
+docker compose up -d
+agy acp --cloud_code_endpoint http://127.0.0.1:8091
+```
 2. <b>Equal Pool with Transparent Passthrough</b>: There are no primary or secondary slot hierarchies. When all accounts are removed from the pool, port `8091` transparently forwards traffic directly to upstream Google CloudCode.
 3. <b>Minimal Footprint</b>: Written in pure Node.js 22 ESM with <b>zero external npm dependencies</b>, using roughly 20 to 25 MiB of container memory on `node:22-alpine`.
 

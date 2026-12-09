@@ -3,6 +3,8 @@ import "../styles/global.css";
 import { localePrefix, switchLocalePath, uiText, type Locale } from "../i18n/ui";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+import InteractiveEngine from "../components/InteractiveEngine.astro";
 
 interface Props {
   lang: Locale;
@@ -37,24 +39,36 @@ const rssHref = `${localePrefix(lang)}/rss.xml`;
     <script is:inline>
       (() => {
         try {
-          const mode = localStorage.getItem("olenyeva-theme") || "system";
+          const mode = localStorage.getItem("olenyeva-theme") || "dark";
           const mq = window.matchMedia("(prefers-color-scheme: dark)");
           const apply = (m) => {
             document.documentElement.classList.toggle("dark", m === "dark" || (m === "system" && mq.matches));
           };
           apply(mode);
           mq.addEventListener("change", () => {
-            if ((localStorage.getItem("olenyeva-theme") || "system") === "system") apply("system");
+            if ((localStorage.getItem("olenyeva-theme") || "dark") === "system") apply("system");
           });
-        } catch {}
+        } catch {
+          document.documentElement.classList.add("dark");
+        }
       })();
     </script>
   </head>
-  <body class="min-h-screen flex flex-col">
+  <body
+    class="min-h-screen flex flex-col relative"
+    data-copy-label={t.post.copyCode}
+    data-copied-label={t.post.copiedCode}
+  >
+    <div id="reading-progress" aria-hidden="true"></div>
+    <div class="page-top-aura" aria-hidden="true"></div>
+    <div id="cursor-aura" aria-hidden="true"></div>
+
     <Header lang={lang} currentPath={Astro.url.pathname} />
-    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
+    <main class="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
       <slot />
     </main>
     <Footer lang={lang} />
+    <CommandPalette lang={lang} currentPath={Astro.url.pathname} />
+    <InteractiveEngine />
   </body>
 </html>

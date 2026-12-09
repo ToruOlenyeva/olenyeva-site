@@ -12,24 +12,36 @@ const prefix = localePrefix(lang);
 const rssUrl = `${prefix}/rss.xml`;
 ---
 
-<footer class="mt-16 border-t border-[var(--border)] bg-[var(--surface)]">
-  <div class="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-    <div>
-      <p class="font-medium text-[var(--text)]">{t.siteName}</p>
-      <p class="mt-1 text-xs">{t.footerNote}</p>
+<footer class="relative z-10 mt-16 border-t border-[var(--border)] bg-[var(--surface)]/75 backdrop-blur-sm">
+  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <div class="flex items-center gap-3">
+      <img src="/favicon.svg" alt="Toru Olenyeva" class="h-6 w-6 rounded border border-[var(--border)]" />
+      <div>
+        <p class="font-medium text-[var(--text)]">{t.siteName}</p>
+        <p class="text-xs">{t.footerNote}</p>
+      </div>
     </div>
 
-    <div class="flex items-center gap-4 text-xs font-medium">
+    <div class="flex flex-wrap items-center gap-5 text-xs font-medium">
+      <a
+        href="https://github.com/ToruOlenyeva/olenyeva-site"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 hover:text-[var(--accent)] transition-colors"
+      >
+        <Icon name="terminal" class="w-3.5 h-3.5" />
+        <span>{t.siteSource}</span>
+      </a>
       <a
         href="https://github.com/ToruOlenyeva"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 hover:text-[var(--accent)]"
+        class="inline-flex items-center gap-1.5 hover:text-[var(--accent)] transition-colors"
       >
         <Icon name="github" class="w-3.5 h-3.5" />
         <span>GitHub</span>
       </a>
-      <a href={rssUrl} class="inline-flex items-center gap-1.5 hover:text-[var(--accent)]">
+      <a href={rssUrl} class="inline-flex items-center gap-1.5 hover:text-[var(--accent)] transition-colors">
         <Icon name="rss" class="w-3.5 h-3.5" />
         <span>{t.rssLabel}</span>
       </a>
