@@ -1,0 +1,71 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "./Icon.astro";
+import { localePrefix, switchLocalePath, uiText, type Locale } from "../i18n/ui";
+
+interface Props {
+  entry: CollectionEntry<"blog">;
+  lang: Locale;
+}
+
+const { entry, lang } = Astro.props;
+const t = uiText[lang];
+const prefix = localePrefix(lang);
+const otherLang: Locale = lang === "zh" ? "en" : "zh";
+const altHref = switchLocalePath(Astro.url.pathname, otherLang);
+const { Content } = await render(entry);
+const dateStr = entry.data.pubDate.toISOString().slice(0, 10);
+---
+
+<BaseLayout lang={lang} title={`${entry.data.title} — ${t.siteName}`} description={entry.data.description}>
+  <article class="mx-auto max-w-3xl">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <a href={`${prefix}/blog/`} class="text-sm font-medium text-[var(--accent)] hover:underline">
+        &larr; {t.post.backToBlog}
+      </a>
+      <a href={altHref} class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]">
+        <Icon name="globe" class="w-3.5 h-3.5" />
+        <span>{t.post.switchLang}</span>
+      </a>
+    </div>
+
+    <header class="border-b border-[var(--border)] pb-6">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+        <span class="inline-flex items-center gap-1.5 font-mono">
+          <Icon name="calendar" class="w-3.5 h-3.5" />
+          {t.post.publishedOn} {dateStr}
+        </span>
+        {entry.data.tags.map((tag) => (
+          <span class="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-medium">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <h1 class="mt-3 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+        {entry.data.title}
+      </h1>
+      <p class="mt-3 text-base text-[var(--text-muted)]">{entry.data.description}</p>
+
+      {entry.data.repo && (
+        <div class="mt-4">
+          <a
+            href={entry.data.repo}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--accent)]"
+          >
+            <Icon name="github" class="w-3.5 h-3.5" />
+            <span>{t.post.relatedRepo}</span>
+            <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-[var(--text-muted)]" />
+          </a>
+        </div>
+      )}
+    </header>
+
+    <div class="prose-article mt-8">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

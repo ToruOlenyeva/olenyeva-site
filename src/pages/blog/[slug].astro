@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import BlogPostView from "../../components/BlogPostView.astro";
+import { postSlug } from "../../i18n/ui";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", (e) => e.data.lang === "zh" && !e.data.draft);
+  return posts.map((entry) => ({
+    params: { slug: postSlug(entry.id) },
+    props: { entry }
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<BlogPostView entry={entry} lang="zh" />

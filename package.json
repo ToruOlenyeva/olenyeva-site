@@ -1,0 +1,33 @@
+{
+  "name": "olenyeva-site",
+  "version": "1.0.0",
+  "description": "Bilingual personal open-source homepage and engineering blog for Toru Olenyeva (olenyeva.top).",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.0.0",
+    "@astrojs/rss": "^4.0.0",
+    "@astrojs/sitemap": "^3.2.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^5.5.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "author": {
+    "name": "Toru Olenyeva",
+    "url": "https://github.com/ToruOlenyeva"
+  },
+  "homepage": "https://olenyeva.top",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ToruOlenyeva/olenyeva-site.git"
+  },
+  "license": "MIT"
+}

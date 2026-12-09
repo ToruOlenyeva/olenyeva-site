@@ -1,0 +1,96 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectCard from "./ProjectCard.astro";
+import PostCard from "./PostCard.astro";
+import Icon from "./Icon.astro";
+import { projects } from "../data/projects";
+import { localePrefix, uiText, type Locale } from "../i18n/ui";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = uiText[lang];
+const prefix = localePrefix(lang);
+const featured = projects.filter((p) => p.featured).slice(0, 6);
+const posts = (await getCollection("blog", (e) => e.data.lang === lang && !e.data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 4);
+---
+
+<BaseLayout lang={lang} title={`${t.siteName} — ${t.siteTagline}`}>
+  <section class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
+    <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1 text-xs font-medium text-[var(--accent)]">
+      <Icon name="terminal" class="w-3.5 h-3.5" />
+      <span>{t.hero.badge}</span>
+    </div>
+
+    <h1 class="mt-4 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+      {t.hero.title}
+    </h1>
+
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--text-muted)]">
+      {t.hero.subtitle}
+    </p>
+
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a
+        href={`${prefix}/projects/`}
+        class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
+      >
+        <Icon name="layers" class="w-4 h-4" />
+        <span>{t.hero.ctaProjects}</span>
+      </a>
+      <a
+        href={`${prefix}/blog/`}
+        class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--accent)]"
+      >
+        <Icon name="book" class="w-4 h-4" />
+        <span>{t.hero.ctaBlog}</span>
+      </a>
+      <a
+        href="https://github.com/ToruOlenyeva"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-sm font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
+      >
+        <Icon name="github" class="w-4 h-4" />
+        <span>{t.hero.ctaGithub}</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <div class="flex items-center justify-between gap-4">
+      <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">{t.sections.featuredProjects}</h2>
+      <a href={`${prefix}/projects/`} class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
+        <span>{t.sections.viewAllProjects}</span>
+        <Icon name="chevron-right" class="w-4 h-4" />
+      </a>
+    </div>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((project) => (
+        <ProjectCard project={project} lang={lang} />
+      ))}
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <div class="flex items-center justify-between gap-4">
+      <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">{t.sections.latestPosts}</h2>
+      <a href={`${prefix}/blog/`} class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
+        <span>{t.sections.viewAllPosts}</span>
+        <Icon name="chevron-right" class="w-4 h-4" />
+      </a>
+    </div>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+      {posts.map((entry) => (
+        <PostCard entry={entry} lang={lang} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

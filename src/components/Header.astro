@@ -1,0 +1,153 @@
+---
+import { localePrefix, switchLocalePath, uiText, type Locale } from "../i18n/ui";
+import Icon from "./Icon.astro";
+
+interface Props {
+  lang: Locale;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const t = uiText[lang];
+const prefix = localePrefix(lang);
+const otherLang: Locale = lang === "zh" ? "en" : "zh";
+const switchUrl = switchLocalePath(currentPath, otherLang);
+
+const navItems = [
+  { href: `${prefix}/`, label: t.nav.home },
+  { href: `${prefix}/projects/`, label: t.nav.projects },
+  { href: `${prefix}/blog/`, label: t.nav.blog },
+  { href: `${prefix}/about/`, label: t.nav.about }
+];
+
+function isActive(href: string): boolean {
+  const normCurrent = currentPath.replace(/\/+$/, "") || "/";
+  const normHref = href.replace(/\/+$/, "") || "/";
+  if (normHref === "/" || normHref === "/en") {
+    return normCurrent === normHref;
+  }
+  return normCurrent === normHref || normCurrent.startsWith(`${normHref}/`);
+}
+---
+
+<header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-sm">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+    <a href={`${prefix}/`} class="flex items-center gap-2.5 font-semibold text-[var(--text)] hover:text-[var(--accent)]">
+      <img src="/favicon.svg" alt="Toru Olenyeva" class="h-7 w-7 rounded-md" />
+      <span class="tracking-tight">{t.siteName}</span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-1" aria-label="Main Navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+            isActive(item.href)
+              ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+              : "text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)]"
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={switchUrl}
+        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
+        aria-label={t.langSwitchLabel}
+      >
+        <Icon name="globe" class="w-3.5 h-3.5" />
+        <span>{t.langSwitchLabel}</span>
+      </a>
+
+      <button
+        id="theme-toggle-btn"
+        type="button"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)] cursor-pointer"
+        aria-label={t.theme.label}
+        title={t.theme.label}
+      >
+        <span data-theme-icon="light" class="hidden"><Icon name="sun" class="w-4 h-4" /></span>
+        <span data-theme-icon="dark" class="hidden"><Icon name="moon" class="w-4 h-4" /></span>
+        <span data-theme-icon="system"><Icon name="monitor" class="w-4 h-4" /></span>
+      </button>
+
+      <a
+        href="https://github.com/ToruOlenyeva"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
+        aria-label="GitHub"
+      >
+        <Icon name="github" class="w-4 h-4" />
+      </a>
+
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+        aria-label="Menu"
+      >
+        <Icon name="menu" class="w-4 h-4" />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav-drawer" class="hidden border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 md:hidden">
+    <nav class="flex flex-col gap-1">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            "rounded-lg px-3 py-2 text-sm font-medium",
+            isActive(item.href)
+              ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+              : "text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)]"
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const order = ["system", "light", "dark"];
+    const apply = (mode) => {
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = mode === "dark" || (mode === "system" && prefersDark);
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.dataset.themeMode = mode;
+      document.querySelectorAll("[data-theme-icon]").forEach((el) => {
+        el.classList.toggle("hidden", el.getAttribute("data-theme-icon") !== mode);
+      });
+    };
+
+    const current = () => localStorage.getItem("olenyeva-theme") || "system";
+    apply(current());
+
+    const btn = document.getElementById("theme-toggle-btn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const next = order[(order.indexOf(current()) + 1) % order.length];
+        localStorage.setItem("olenyeva-theme", next);
+        apply(next);
+      });
+    }
+
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const drawer = document.getElementById("mobile-nav-drawer");
+    if (menuBtn && drawer) {
+      menuBtn.setAttribute("aria-expanded", "false");
+      menuBtn.addEventListener("click", () => {
+        const isHidden = drawer.classList.toggle("hidden");
+        menuBtn.setAttribute("aria-expanded", String(!isHidden));
+      });
+    }
+  })();
+</script>

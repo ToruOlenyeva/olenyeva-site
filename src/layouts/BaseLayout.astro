@@ -1,0 +1,60 @@
+---
+import "../styles/global.css";
+import { localePrefix, switchLocalePath, uiText, type Locale } from "../i18n/ui";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description?: string;
+}
+
+const { lang, title, description } = Astro.props;
+const t = uiText[lang];
+const metaDesc = description || t.hero.subtitle;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site || "https://olenyeva.top").toString();
+const altLang: Locale = lang === "zh" ? "en" : "zh";
+const altUrl = new URL(switchLocalePath(Astro.url.pathname, altLang), Astro.site || "https://olenyeva.top").toString();
+const rssHref = `${localePrefix(lang)}/rss.xml`;
+---
+
+<!doctype html>
+<html lang={lang === "zh" ? "zh-CN" : "en"}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={metaDesc} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang={lang === "zh" ? "en" : "zh-CN"} href={altUrl} />
+    <link rel="alternate" type="application/rss+xml" title={t.siteName} href={rssHref} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDesc} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <script is:inline>
+      (() => {
+        try {
+          const mode = localStorage.getItem("olenyeva-theme") || "system";
+          const mq = window.matchMedia("(prefers-color-scheme: dark)");
+          const apply = (m) => {
+            document.documentElement.classList.toggle("dark", m === "dark" || (m === "system" && mq.matches));
+          };
+          apply(mode);
+          mq.addEventListener("change", () => {
+            if ((localStorage.getItem("olenyeva-theme") || "system") === "system") apply("system");
+          });
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <Header lang={lang} currentPath={Astro.url.pathname} />
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

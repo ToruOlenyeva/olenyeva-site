@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout lang="zh" title="404 — Toru Olenyeva">
+  <div class="mx-auto max-w-xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+    <p class="font-mono text-sm font-semibold text-[var(--accent)]">404</p>
+    <h1 class="mt-2 text-2xl font-bold text-[var(--text)]">Page Not Found / 页面未找到</h1>
+    <p class="mt-3 text-sm text-[var(--text-muted)]">The requested page does not exist or has moved.</p>
+    <div class="mt-6 flex justify-center gap-3">
+      <a href="/" class="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)]">返回首页</a>
+      <a href="/en/" class="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--accent)]">English Home</a>
+    </div>
+  </div>
+</BaseLayout>

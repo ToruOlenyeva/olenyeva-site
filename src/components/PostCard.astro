@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { localePrefix, postSlug, type Locale } from "../i18n/ui";
+import Icon from "./Icon.astro";
+
+interface Props {
+  entry: CollectionEntry<"blog">;
+  lang: Locale;
+}
+
+const { entry, lang } = Astro.props;
+const prefix = localePrefix(lang);
+const href = `${prefix}/blog/${postSlug(entry.id)}/`;
+const formattedDate = entry.data.pubDate.toISOString().slice(0, 10);
+---
+
+<a
+  href={href}
+  class="group block rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
+>
+  <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+    <span class="inline-flex items-center gap-1.5 font-mono">
+      <Icon name="calendar" class="w-3.5 h-3.5" />
+      {formattedDate}
+    </span>
+    {entry.data.tags.slice(0, 3).map((tag) => (
+      <span class="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-medium">
+        {tag}
+      </span>
+    ))}
+  </div>
+
+  <h3 class="mt-2.5 text-lg font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
+    {entry.data.title}
+  </h3>
+
+  <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)] line-clamp-2">
+    {entry.data.description}
+  </p>
+</a>

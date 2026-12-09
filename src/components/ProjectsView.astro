@@ -1,0 +1,26 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectCard from "./ProjectCard.astro";
+import { projects } from "../data/projects";
+import { uiText, type Locale } from "../i18n/ui";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = uiText[lang];
+---
+
+<BaseLayout lang={lang} title={`${t.sections.allProjectsTitle} — ${t.siteName}`} description={t.sections.allProjectsSubtitle}>
+  <div class="border-b border-[var(--border)] pb-6">
+    <h1 class="text-3xl font-bold tracking-tight text-[var(--text)]">{t.sections.allProjectsTitle}</h1>
+    <p class="mt-2 text-base text-[var(--text-muted)]">{t.sections.allProjectsSubtitle}</p>
+  </div>
+
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {projects.map((project) => (
+      <ProjectCard project={project} lang={lang} />
+    ))}
+  </div>
+</BaseLayout>
