@@ -5,6 +5,7 @@ export interface ProjectItem {
   id: string;
   name: string;
   repo: string;
+  logo: string;
   category: ProjectCategory;
   icon: ProjectIcon;
   featured: boolean;
@@ -31,6 +32,7 @@ export const projects: ProjectItem[] = [
     id: "antigravity-relay-server",
     name: "Antigravity Relay Server",
     repo: "https://github.com/ToruOlenyeva/antigravity-relay-server",
+    logo: "/logos/antigravity-relay-server.svg",
     category: "ai",
     icon: "server",
     featured: true,
@@ -54,6 +56,7 @@ export const projects: ProjectItem[] = [
     id: "antigravity-relay",
     name: "Antigravity Relay",
     repo: "https://github.com/ToruOlenyeva/antigravity-relay",
+    logo: "/logos/antigravity-relay.svg",
     category: "ai",
     icon: "zap",
     featured: true,
@@ -78,6 +81,7 @@ export const projects: ProjectItem[] = [
     id: "android-credential-switcher",
     name: "Android Credential Switcher",
     repo: "https://github.com/ToruOlenyeva/android-credential-switcher",
+    logo: "/logos/android-credential-switcher.svg",
     category: "mobile",
     icon: "smartphone",
     featured: true,
@@ -102,6 +106,7 @@ export const projects: ProjectItem[] = [
     id: "antigravity-plugin-switcher",
     name: "Antigravity Plugin Switcher",
     repo: "https://github.com/ToruOlenyeva/antigravity-plugin-switcher",
+    logo: "/logos/antigravity-plugin-switcher.svg",
     category: "ai",
     icon: "sliders",
     featured: true,
@@ -117,6 +122,7 @@ export const projects: ProjectItem[] = [
     id: "antigravity-plan-guard",
     name: "Antigravity Plan Guard",
     repo: "https://github.com/ToruOlenyeva/antigravity-plan-guard",
+    logo: "/logos/antigravity-plan-guard.svg",
     category: "ai",
     icon: "shield",
     featured: true,
@@ -132,6 +138,7 @@ export const projects: ProjectItem[] = [
     id: "mihomo-rules",
     name: "Mihomo Rules",
     repo: "https://github.com/ToruOlenyeva/mihomo-rules",
+    logo: "/logos/mihomo-rules.svg",
     category: "network",
     icon: "network",
     featured: true,
