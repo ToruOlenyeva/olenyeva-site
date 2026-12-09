@@ -5,7 +5,7 @@
   <h1>Toru Olenyeva · Open-Source Portfolio & Blog</h1>
   <p>
     <b>Bilingual Static Site Built with Astro 5 & Tailwind CSS v4 (Hosted on Cloudflare Pages)</b><br>
-    Public-only OSS Bento showcase with an interactive Hero lattice canvas, Spotlight 3D cards, Ctrl+K command palette, and bilingual blog
+    Global 4-preset mouse-interactive canvas (random / selectable / low-power off), open-air intro, Spotlight Bento cards & `Ctrl+K` palette
   </p>
   <p>
     <a href="https://olenyeva.top/en/"><img src="https://img.shields.io/badge/Live-olenyeva.top-0284C7?style=flat-square&logo=cloudflarepages&logoColor=white" alt="Live Site" /></a>
@@ -16,16 +16,16 @@
   </p>
 </div>
 
-> <b>Edge-cached static publishing strictly scoped to public OSS</b>: Built with Astro 5 typed `Content Collections` and deployed via Cloudflare Pages to stay isolated from private homelab networks and unreleased work. Publishing new articles only requires pushing paired Markdown files under `src/content/blog/zh/` and `en/`.
+> <b>Edge-cached static publishing strictly scoped to public OSS</b>: Built with Astro 5 typed `Content Collections` and deployed via Cloudflare Pages to isolate public showcase content from private networks and unreleased repositories. Publishing new articles only requires pushing paired Markdown files under `src/content/blog/zh/` and `en/`.
 
 ---
 
 ## ✨ Key Features
 
-- <b>Interactive Engineering Visuals</b>: Obsidian dark theme by default (with Dark / Light / System persistence), interactive Canvas lattice responding to pointer movement, Spotlight border & 3D micro-tilt Bento cards, magnetic CTA buttons, and a live Hero topology/command switcher.
-- <b>1:1 Bilingual Routing & `Ctrl+K` Palette</b>: Serves Chinese at `/` (`/projects/`, `/blog/`, `/about/`) and English under `/en/`, complete with a keyboard-driven command palette, category filter tabs on `/projects/`, reading progress bar, and one-click code copy.
-- <b>Typed Content Layer & Dual RSS Feeds</b>: Validates article frontmatter with Astro 5 `glob` + Zod schemas and generates `/rss.xml`, `/en/rss.xml`, and `sitemap-index.xml`.
-- <b>Public GitHub Ground Truth</b>: All project cards live in `src/data/projects.ts` and include only publicly open-sourced repositories under `@ToruOlenyeva` (currently 6).
+- <b>Global Interactive Canvas (4 Presets + Random + Motion Off)</b>: Full-viewport `#ambient-canvas` supporting Gravity Lattice, Magnetic Field, Comet & Ripples, and Reactive Matrix tuned for both Light and Dark themes. Picks one randomly per new browser session by default, with a top-bar & `Ctrl+K` switcher plus a 1-click Motion Off (low-power) toggle.
+- <b>Open-Air Personal Intro & Spotlight 3D Cards</b>: Replaces heavy hero boxes with breathable editorial typography floating over the live canvas, paired with Spotlight radial borders and damped 3D micro-tilt Bento cards.
+- <b>1:1 Bilingual Routing & `Ctrl+K` Palette</b>: Serves Chinese at `/` (`/projects/`, `/blog/`, `/about/`) and English under `/en/`, with global keyboard quick-jump, `/projects/` filtering, reading progress bar, and one-click code copy.
+- <b>Typed Content Layer & Dual RSS Feeds</b>: Emits `/rss.xml`, `/en/rss.xml`, and `sitemap-index.xml`, while `src/data/projects.ts` lists strictly verified public GitHub repos.
 
 ---
 
@@ -54,11 +54,11 @@ Static assets are emitted into `dist/`, ready for Cloudflare Pages (`npm run bui
 
 | Path | Responsibility |
 | :--- | :--- |
-| `src/data/projects.ts` | Bilingual metadata & topology presets for public OSS cards |
+| `src/data/projects.ts` | Metadata registry strictly for public OSS repositories |
 | `src/content/blog/` | `zh/` and `en/` Markdown / MDX engineering articles |
-| `src/components/` | `InteractiveEngine`, `CommandPalette`, Bento cards & views |
+| `src/components/` | `InteractiveEngine` (4-preset canvas), `CommandPalette`, `Header` & views |
 | `src/i18n/ui.ts` | Translation dictionary and locale path helpers |
-| `src/styles/global.css` | Tailwind CSS v4 entry, theme variables & motion styles |
+| `src/styles/global.css` | Tailwind CSS v4 entry, theme tokens & motion-off rules |
 
 ---
 

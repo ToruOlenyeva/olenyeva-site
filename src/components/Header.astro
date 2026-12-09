@@ -20,6 +20,14 @@ const navItems = [
   { href: `${prefix}/about/`, label: t.nav.about }
 ];
 
+const fxOptions = [
+  { key: "random", label: t.fx.random, hint: t.fx.randomHint },
+  { key: "lattice", label: t.fx.lattice, hint: "" },
+  { key: "compass", label: t.fx.compass, hint: "" },
+  { key: "ripples", label: t.fx.ripples, hint: "" },
+  { key: "dots", label: t.fx.dots, hint: "" }
+];
+
 function isActive(href: string): boolean {
   const normCurrent = currentPath.replace(/\/+$/, "") || "/";
   const normHref = href.replace(/\/+$/, "") || "/";
@@ -75,6 +83,63 @@ function isActive(href: string): boolean {
         <Icon name="globe" class="w-3.5 h-3.5" />
         <span>{t.langSwitchLabel}</span>
       </a>
+
+      <!-- Background FX Switcher & Low-Power Toggle -->
+      <div id="fx-menu-wrap" class="relative">
+        <button
+          id="fx-menu-btn"
+          type="button"
+          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs font-medium text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer transition-colors"
+          aria-label={t.fx.label}
+          title={t.fx.label}
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          <Icon name="sparkles" class="w-3.5 h-3.5" />
+          <span class="hidden xl:inline" data-active-fx-label>{t.fx.random}</span>
+        </button>
+
+        <div
+          id="fx-dropdown"
+          class="hidden absolute right-0 top-10 z-50 w-52 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-2xl"
+          role="menu"
+          aria-label={t.fx.label}
+        >
+          <div class="px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+            {t.fx.label}
+          </div>
+
+          {fxOptions.map((opt) => (
+            <button
+              type="button"
+              role="menuitem"
+              data-fx-option={opt.key}
+              class="fx-option-btn flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] cursor-pointer transition-colors"
+            >
+              <span>{opt.label}</span>
+              {opt.key === "random" ? (
+                <span class="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--accent)]" data-active-fx-badge>
+                  {opt.hint}
+                </span>
+              ) : (
+                <span class="fx-check-dot hidden h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+              )}
+            </button>
+          ))}
+
+          <div class="my-1 border-t border-[var(--border)]"></div>
+
+          <button
+            type="button"
+            role="menuitem"
+            data-fx-option="off"
+            class="fx-option-btn flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] cursor-pointer transition-colors"
+          >
+            <span>{t.fx.off}</span>
+            <span class="fx-check-dot hidden h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
 
       <button
         id="theme-toggle-btn"
@@ -161,6 +226,83 @@ function isActive(href: string): boolean {
         const isHidden = drawer.classList.toggle("hidden");
         menuBtn.setAttribute("aria-expanded", String(!isHidden));
       });
+    }
+
+    // FX Menu Controls
+    const fxWrap = document.getElementById("fx-menu-wrap");
+    const fxBtn = document.getElementById("fx-menu-btn");
+    const fxDropdown = document.getElementById("fx-dropdown");
+    const fxOptionBtns = Array.from(document.querySelectorAll("[data-fx-option]"));
+    const fxBadge = document.querySelector("[data-active-fx-badge]");
+
+    const syncFxMenuUI = (pref, active) => {
+      if (fxBtn) {
+        const isOff = pref === "off" || active === "off";
+        fxBtn.classList.toggle("text-[var(--accent)]", !isOff);
+        fxBtn.classList.toggle("text-[var(--text-muted)]", isOff);
+      }
+      if (fxBadge && window.__olenyevaFx) {
+        const labels = window.__olenyevaFx.getState().labels;
+        fxBadge.textContent = pref === "random" && labels[active] ? labels[active] : fxBadge.textContent;
+      }
+      fxOptionBtns.forEach((opt) => {
+        const key = opt.getAttribute("data-fx-option");
+        const isSelected = key === pref;
+        opt.classList.toggle("bg-[var(--accent-soft)]", isSelected);
+        opt.classList.toggle("text-[var(--accent)]", isSelected);
+        const dot = opt.querySelector(".fx-check-dot");
+        if (dot) dot.classList.toggle("hidden", !isSelected);
+      });
+    };
+
+    if (fxBtn && fxDropdown) {
+      const closeFxMenu = () => {
+        fxDropdown.classList.add("hidden");
+        fxBtn.setAttribute("aria-expanded", "false");
+      };
+
+      fxBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isHidden = fxDropdown.classList.toggle("hidden");
+        fxBtn.setAttribute("aria-expanded", String(!isHidden));
+      });
+
+      fxOptionBtns.forEach((opt) => {
+        opt.addEventListener("click", () => {
+          const key = opt.getAttribute("data-fx-option");
+          if (key && window.__olenyevaFx) {
+            const cur = window.__olenyevaFx.getState().pref;
+            window.__olenyevaFx.setPref(key, key === "random" && cur === "random");
+          }
+          closeFxMenu();
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (fxWrap && e.target instanceof Node && !fxWrap.contains(e.target)) {
+          closeFxMenu();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeFxMenu();
+      });
+
+      window.addEventListener("olenyeva:fxchange", (e) => {
+        if (e instanceof CustomEvent && e.detail) {
+          syncFxMenuUI(e.detail.pref, e.detail.active);
+        }
+      });
+
+      if (window.__olenyevaFx) {
+        const s = window.__olenyevaFx.getState();
+        syncFxMenuUI(s.pref, s.active);
+      } else {
+        syncFxMenuUI(
+          document.documentElement.dataset.fx || "random",
+          document.documentElement.dataset.fxActive || "lattice"
+        );
+      }
     }
   })();
 </script>

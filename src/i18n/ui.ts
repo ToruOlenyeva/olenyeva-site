@@ -3,7 +3,7 @@ export type Locale = "zh" | "en";
 export const uiText = {
   zh: {
     siteName: "Toru Olenyeva",
-    siteTagline: "AI 智能体基建 · 原生工具 · 网络架构",
+    siteTagline: "开源造物 · 折腾笔记 · 随时实验",
     nav: {
       home: "首页",
       projects: "开源项目",
@@ -12,36 +12,39 @@ export const uiText = {
     },
     searchShortcut: "快速检索",
     hero: {
-      badge: "PUBLIC OPEN SOURCE · 6 REPOSITORIES",
-      titleLead: "构建轻量、解耦、",
-      titleAccent: "高鲁棒性的系统工具",
-      subtitle: "专注于 AI Agent 算力路由与门禁、免 Root Android 底层通行密钥控制，以及 Mihomo 双格式网络分流编排基础设施。",
-      ctaProjects: "探索开源矩阵",
-      ctaBlog: "阅读技术深潜",
-      ctaGithub: "GitHub @ToruOlenyeva",
-      stats: [
-        { value: "6", label: "公开开源仓库" },
-        { value: "0-Bloat", label: "零依赖 / 免 Root" },
-        { value: "ZH / EN", label: "全双语工程文档" }
-      ],
-      terminalTitle: "交互式架构与指令台",
-      copyLabel: "复制指令",
-      copiedLabel: "已复制",
-      openRepo: "查看仓库"
+      eyebrow: "独立折腾玩家 · 开源造物与随笔",
+      greeting: "你好，我是 ",
+      name: "Toru Olenyeva",
+      bio1: "平时喜欢把日常遇到的繁琐痛点，顺手打磨成轻量、趁手的小工具。无论是 AI 工作流周边、系统与移动端实用程序，还是自托管服务与一时兴起的新实验，只要做出好玩顺手的东西，就会整理开源出来。",
+      bio2: "这里收纳我公开发布的开源造物，以及折腾过程中的踩坑与复盘笔记。你可以在右上角切换不同的全局鼠标互动背景，或随时一键关闭动效。",
+      ctaProjects: "开源造物",
+      ctaBlog: "折腾笔记",
+      ctaGithub: "GitHub",
+      ctaCycleFx: "换个背景动效"
+    },
+    fx: {
+      label: "背景动效",
+      random: "随机轮换",
+      randomHint: "每次打开随机",
+      lattice: "引力星网",
+      compass: "磁感力场",
+      ripples: "流光波纹",
+      dots: "点阵呼吸",
+      off: "关闭动效（省电流畅）"
     },
     sections: {
-      featuredProjects: "开源项目矩阵",
-      featuredSubtitle: "仅收录已正式公开且经过真实环境闭环验证的开源仓库。",
-      viewAllProjects: "进入筛选视图",
-      latestPosts: "最新实战文章",
-      latestSubtitle: "剥开框架黑盒，记录架构拆解、安全边界与真实排障笔记。",
+      featuredProjects: "近期开源造物",
+      featuredSubtitle: "仅收录已在 GitHub 公开且实际跑通验证的工具与实验项目。",
+      viewAllProjects: "分类浏览",
+      latestPosts: "最新折腾笔记",
+      latestSubtitle: "剥开框架黑盒，记录底层思路、安全边界与真实排障复盘。",
       viewAllPosts: "全部文章",
       allProjectsTitle: "全部开源项目",
-      allProjectsSubtitle: "面向 AI 智能体运维、Android 底层安全与网络策略编排的公开工具集。",
+      allProjectsSubtitle: "平时做出来的各类顺手工具与开源实验合集，持续随缘上新。",
       blogTitle: "技术博客",
       blogSubtitle: "记录已开源项目背后的底层原理、安全边界与真实排障复盘。",
       aboutTitle: "关于",
-      aboutSubtitle: "工程实践方向、开源边界与公开渠道。"
+      aboutSubtitle: "关于这个站点、日常折腾方向与公开仓库。"
     },
     filters: {
       all: "全部项目",
@@ -50,14 +53,16 @@ export const uiText = {
       network: "网络分流"
     },
     cmdk: {
-      placeholder: "搜索开源项目、文章或快捷操作...",
+      placeholder: "搜索开源项目、文章或切换动效/主题...",
       empty: "未找到匹配项目或文章",
       esc: "ESC 关闭",
       groupProjects: "开源项目",
-      groupPosts: "技术文章",
+      groupPosts: "折腾笔记",
       groupActions: "快捷操作",
       actionTheme: "切换外观主题（深色 / 浅色 / 系统）",
       actionLang: "切换为 English 英文界面",
+      actionFxRandom: "随机切换一组全局背景动效",
+      actionFxOff: "关闭全局动效（省电 / 低配模式）",
       actionGithub: "访问 GitHub @ToruOlenyeva",
       actionRss: "打开 RSS 订阅源"
     },
@@ -82,7 +87,7 @@ export const uiText = {
   },
   en: {
     siteName: "Toru Olenyeva",
-    siteTagline: "AI Agent Infra · Android Security · Network Tooling",
+    siteTagline: "Open-Source Tinkering · Notes · Prototypes",
     nav: {
       home: "Home",
       projects: "Projects",
@@ -91,36 +96,39 @@ export const uiText = {
     },
     searchShortcut: "Quick Jump",
     hero: {
-      badge: "PUBLIC OPEN SOURCE · 6 REPOSITORIES",
-      titleLead: "Building Lean, Decoupled,",
-      titleAccent: "Zero-Bloat Systems Tools",
-      subtitle: "Engineering AI agent compute routers and zero-trust hooks, rootless Android Passkey utilities, and dual-format Mihomo network rule builders.",
-      ctaProjects: "Explore Projects",
-      ctaBlog: "Read Deep Dives",
-      ctaGithub: "GitHub @ToruOlenyeva",
-      stats: [
-        { value: "6", label: "Public OSS Repos" },
-        { value: "0-Bloat", label: "Zero-Dep & Rootless" },
-        { value: "ZH / EN", label: "Bilingual Docs" }
-      ],
-      terminalTitle: "Live Topology & Quick Command",
-      copyLabel: "Copy",
-      copiedLabel: "Copied",
-      openRepo: "Repository"
+      eyebrow: "Independent Tinkerer · Open-Source Works & Notes",
+      greeting: "Hey, I'm ",
+      name: "Toru Olenyeva",
+      bio1: "I enjoy turning everyday friction into small, sharp tools. From AI workflow utilities and system helpers to self-hosted experiments and spontaneous prototypes — whenever something turns out genuinely useful, I polish and open-source it.",
+      bio2: "This space collects my public open-source releases and engineering notes along the way. Feel free to switch the global interactive background in the top bar, or turn motion off anytime.",
+      ctaProjects: "Projects",
+      ctaBlog: "Notes",
+      ctaGithub: "GitHub",
+      ctaCycleFx: "Switch Effect"
+    },
+    fx: {
+      label: "Background FX",
+      random: "Randomize",
+      randomHint: "New per visit",
+      lattice: "Gravity Lattice",
+      compass: "Magnetic Field",
+      ripples: "Comet & Ripples",
+      dots: "Reactive Matrix",
+      off: "Motion Off (Low Power)"
     },
     sections: {
-      featuredProjects: "Open-Source Bento Matrix",
-      featuredSubtitle: "Strictly curated from publicly released and hardware-verified GitHub repositories.",
-      viewAllProjects: "Interactive Filter",
-      latestPosts: "Latest Engineering Notes",
-      latestSubtitle: "Architecture internals, security boundaries, and real-world debugging writeups.",
+      featuredProjects: "Public Works",
+      featuredSubtitle: "Strictly curated from publicly released and verified GitHub repositories.",
+      viewAllProjects: "Filter View",
+      latestPosts: "Latest Notes",
+      latestSubtitle: "Architecture internals, security boundaries, and real debugging writeups.",
       viewAllPosts: "All Articles",
       allProjectsTitle: "Open-Source Matrix",
-      allProjectsSubtitle: "Public developer utilities across AI agent operations, rootless Android security, and network orchestration.",
+      allProjectsSubtitle: "Small, practical tools and experiments built from day-to-day curiosity.",
       blogTitle: "Engineering Blog",
       blogSubtitle: "Architecture breakdowns, security boundaries, and real-world debugging notes.",
       aboutTitle: "About",
-      aboutSubtitle: "Engineering focus, open-source philosophy, and public channels."
+      aboutSubtitle: "Tinkering philosophy, open-source principles, and public links."
     },
     filters: {
       all: "All",
@@ -129,14 +137,16 @@ export const uiText = {
       network: "Network"
     },
     cmdk: {
-      placeholder: "Search projects, posts, or quick actions...",
+      placeholder: "Search projects, notes, effects, or theme...",
       empty: "No matching projects or articles",
       esc: "ESC",
       groupProjects: "Open-Source Projects",
-      groupPosts: "Engineering Posts",
+      groupPosts: "Engineering Notes",
       groupActions: "Quick Actions",
       actionTheme: "Cycle Theme (Dark / Light / System)",
       actionLang: "Switch to 中文 (Chinese)",
+      actionFxRandom: "Randomize Global Background FX",
+      actionFxOff: "Turn Off Motion FX (Low Power)",
       actionGithub: "Open GitHub @ToruOlenyeva",
       actionRss: "Open RSS Feed"
     },

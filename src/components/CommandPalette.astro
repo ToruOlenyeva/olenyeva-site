@@ -37,6 +37,22 @@ const items = [
   })),
   {
     group: t.cmdk.groupActions,
+    title: t.cmdk.actionFxRandom,
+    sub: `${t.fx.lattice} / ${t.fx.compass} / ${t.fx.ripples} / ${t.fx.dots}`,
+    href: "",
+    external: false,
+    action: "fx:random"
+  },
+  {
+    group: t.cmdk.groupActions,
+    title: t.cmdk.actionFxOff,
+    sub: t.fx.off,
+    href: "",
+    external: false,
+    action: "fx:off"
+  },
+  {
+    group: t.cmdk.groupActions,
     title: t.cmdk.actionTheme,
     sub: "Dark / Light / System",
     href: "",
@@ -178,12 +194,15 @@ const items = [
     };
 
     const triggerRow = (row) => {
-      const action = row.getAttribute("data-action");
+      const action = row.getAttribute("data-action") || "";
       const href = row.getAttribute("data-href");
       const external = row.getAttribute("data-external") === "true";
       closeModal();
       if (action === "theme") {
         document.getElementById("theme-toggle-btn")?.click();
+      } else if (action.startsWith("fx:")) {
+        const targetFx = action.slice(3);
+        window.__olenyevaFx?.setPref(targetFx, targetFx === "random");
       } else if (href) {
         if (external) window.open(href, "_blank", "noopener,noreferrer");
         else window.location.href = href;

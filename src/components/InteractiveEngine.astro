@@ -1,11 +1,29 @@
-<script is:inline>
+---
+import { uiText, type Locale } from "../i18n/ui";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const fxLabels = uiText[lang].fx;
+---
+
+<script is:inline define:vars={{ fxLabels }}>
   (() => {
+    const PRESETS = ["lattice", "compass", "ripples", "dots"];
+    const PREF_KEY = "olenyeva-fx-pref";
+    const SESSION_KEY = "olenyeva-fx-session";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
 
+    const revealAll = () => {
+      document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+    };
+
     // 1. Scroll Reveal
     const revealEls = document.querySelectorAll(".reveal");
-    if ("IntersectionObserver" in window && !reducedMotion) {
+    if ("IntersectionObserver" in window && !reducedMotion && document.documentElement.dataset.fx !== "off") {
       const io = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -19,10 +37,10 @@
       );
       revealEls.forEach((el) => io.observe(el));
     } else {
-      revealEls.forEach((el) => el.classList.add("is-visible"));
+      revealAll();
     }
 
-    // 2. Global Cursor Aura + Spotlight + 3D Micro-Tilt
+    // 2. Global Cursor Aura + Spotlight + 3D Micro-Tilt (dynamically respects dataset.fx !== "off")
     if (finePointer) {
       const aura = document.getElementById("cursor-aura");
       let ax = -9999;
@@ -34,6 +52,7 @@
       window.addEventListener(
         "pointermove",
         (e) => {
+          if (document.documentElement.dataset.fx === "off") return;
           tx = e.clientX - 260;
           ty = e.clientY - 260;
           if (aura && !auraShown) {
@@ -51,9 +70,11 @@
 
       if (aura && !reducedMotion) {
         const tickAura = () => {
-          ax += (tx - ax) * 0.14;
-          ay += (ty - ay) * 0.14;
-          aura.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`;
+          if (document.documentElement.dataset.fx !== "off") {
+            ax += (tx - ax) * 0.14;
+            ay += (ty - ay) * 0.14;
+            aura.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`;
+          }
           requestAnimationFrame(tickAura);
         };
         requestAnimationFrame(tickAura);
@@ -64,6 +85,10 @@
         const maxDeg = tiltMode === "none" ? 0 : tiltMode === "soft" ? 1.4 : 3.2;
 
         card.addEventListener("pointermove", (e) => {
+          if (document.documentElement.dataset.fx === "off") {
+            card.style.transform = "";
+            return;
+          }
           const rect = card.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
@@ -87,6 +112,10 @@
       if (!reducedMotion) {
         document.querySelectorAll(".fx-magnetic").forEach((btn) => {
           btn.addEventListener("pointermove", (e) => {
+            if (document.documentElement.dataset.fx === "off") {
+              btn.style.transform = "";
+              return;
+            }
             const rect = btn.getBoundingClientRect();
             const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
             const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 8;
@@ -99,145 +128,491 @@
       }
     }
 
-    // 3. Hero Interactive Lattice Canvas
-    const canvas = document.getElementById("hero-canvas");
+    // 3. Global Multi-FX Viewport Canvas (Lattice / Magnetic Field / Ripples / Reactive Matrix)
+    const canvas = document.getElementById("ambient-canvas");
+    const pickRandomPreset = (exclude) => {
+      const pool = PRESETS.filter((p) => p !== exclude);
+      return pool[Math.floor(Math.random() * pool.length)] || PRESETS[0];
+    };
+
+    const getSavedPref = () => {
+      try {
+        const stored = localStorage.getItem(PREF_KEY);
+        if (stored === "off" || stored === "random" || PRESETS.includes(stored)) return stored;
+      } catch {}
+      return reducedMotion ? "off" : "random";
+    };
+
+    const resolveActive = (pref, currentActive, forceReroll) => {
+      if (pref === "off") return "off";
+      if (PRESETS.includes(pref)) return pref;
+      try {
+        if (!forceReroll) {
+          const cached = sessionStorage.getItem(SESSION_KEY);
+          if (cached && PRESETS.includes(cached)) return cached;
+        }
+        const next = pickRandomPreset(forceReroll ? currentActive : "");
+        sessionStorage.setItem(SESSION_KEY, next);
+        return next;
+      } catch {
+        return pickRandomPreset(currentActive);
+      }
+    };
+
+    let currentPref = getSavedPref();
+    let activePreset = resolveActive(currentPref, "", false);
+
     if (canvas instanceof HTMLCanvasElement) {
-      const hero = canvas.parentElement;
       const ctx = canvas.getContext("2d");
-      if (ctx && hero) {
-        let width = 0;
-        let height = 0;
-        let dpr = 1;
-        let nodes = [];
-        const mouse = { x: -999, y: -999, active: false };
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = 1;
+      let rafId = 0;
 
-        const initNodes = () => {
-          const count = width < 640 ? 22 : 42;
-          nodes = Array.from({ length: count }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.42,
-            vy: (Math.random() - 0.5) * 0.42,
-            r: 1.4 + Math.random() * 1.4
-          }));
-        };
+      const mouse = {
+        x: -9999,
+        y: -9999,
+        px: -9999,
+        py: -9999,
+        speed: 0,
+        active: false
+      };
 
-        const resize = () => {
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
-          width = hero.clientWidth;
-          height = hero.clientHeight;
-          canvas.width = Math.max(1, Math.floor(width * dpr));
-          canvas.height = Math.max(1, Math.floor(height * dpr));
-          canvas.style.width = `${width}px`;
-          canvas.style.height = `${height}px`;
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          if (nodes.length === 0) initNodes();
-        };
+      // Preset states
+      let latticeNodes = [];
+      let compassGrid = [];
+      let dotGrid = [];
+      let rippleWaves = [];
+      let trailParticles = [];
+      let ambientMotes = [];
+      let lastSweepWaveAt = 0;
 
-        resize();
-        if ("ResizeObserver" in window) {
-          new ResizeObserver(resize).observe(hero);
-        } else {
-          window.addEventListener("resize", resize);
+      const initLattice = () => {
+        const count = width < 640 ? 28 : 60;
+        latticeNodes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: 1.5 + Math.random() * 1.6
+        }));
+      };
+
+      const initCompass = () => {
+        const step = width < 640 ? 58 : 46;
+        compassGrid = [];
+        for (let y = step * 0.5; y < height; y += step) {
+          for (let x = step * 0.5; x < width; x += step) {
+            compassGrid.push({ x, y, angle: 0, energy: 0 });
+          }
         }
+      };
 
-        if (finePointer) {
-          hero.addEventListener(
-            "pointermove",
-            (e) => {
-              const r = hero.getBoundingClientRect();
-              mouse.x = e.clientX - r.left;
-              mouse.y = e.clientY - r.top;
-              mouse.active = true;
-            },
-            { passive: true }
-          );
-          hero.addEventListener("pointerleave", () => {
-            mouse.active = false;
-          });
+      const initDots = () => {
+        const step = width < 640 ? 44 : 36;
+        dotGrid = [];
+        for (let y = step * 0.5; y < height; y += step) {
+          for (let x = step * 0.5; x < width; x += step) {
+            dotGrid.push({ x, y, energy: 0 });
+          }
         }
+      };
 
-        const drawFrame = () => {
-          ctx.clearRect(0, 0, width, height);
-          const isDark = document.documentElement.classList.contains("dark");
-          const nodeRgb = isDark ? "56, 189, 248" : "2, 132, 199";
-          const linkRgb = isDark ? "148, 163, 184" : "15, 23, 42";
+      const initRipples = () => {
+        const count = width < 640 ? 12 : 22;
+        ambientMotes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: -0.15 - Math.random() * 0.25,
+          r: 1.3 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2
+        }));
+        if (rippleWaves.length === 0) {
+          rippleWaves.push({ x: width * 0.35, y: height * 0.4, r: 10, maxR: 260, alpha: 0.45, speed: 2.1 });
+        }
+      };
 
-          for (let i = 0; i < nodes.length; i++) {
-            const p = nodes[i];
-            if (!reducedMotion) {
-              p.x += p.vx;
-              p.y += p.vy;
-              if (p.x < 0 || p.x > width) p.vx *= -1;
-              if (p.y < 0 || p.y > height) p.vy *= -1;
+      const initPresetState = (preset) => {
+        if (preset === "lattice") initLattice();
+        else if (preset === "compass") initCompass();
+        else if (preset === "dots") initDots();
+        else if (preset === "ripples") initRipples();
+      };
 
-              if (mouse.active) {
-                const dx = mouse.x - p.x;
-                const dy = mouse.y - p.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist > 8 && dist < 170) {
-                  p.x += (dx / dist) * 0.32;
-                  p.y += (dy / dist) * 0.32;
-                }
-              }
+      const resize = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initPresetState(activePreset);
+      };
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          if (activePreset === "off") return;
+          mouse.px = mouse.x < 0 ? e.clientX : mouse.x;
+          mouse.py = mouse.y < 0 ? e.clientY : mouse.y;
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+          mouse.speed = Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py);
+          mouse.active = true;
+
+          if (activePreset === "ripples") {
+            const count = Math.min(3, 1 + Math.floor(mouse.speed / 12));
+            for (let i = 0; i < count; i++) {
+              trailParticles.push({
+                x: mouse.x + (Math.random() - 0.5) * 8,
+                y: mouse.y + (Math.random() - 0.5) * 8,
+                vx: (Math.random() - 0.5) * 0.9,
+                vy: (Math.random() - 0.5) * 0.9,
+                r: 1.6 + Math.random() * 2.2,
+                life: 1
+              });
             }
+            if (trailParticles.length > 75) trailParticles.splice(0, trailParticles.length - 75);
 
-            let alpha = isDark ? 0.36 : 0.28;
-            if (mouse.active) {
-              const md = Math.hypot(mouse.x - p.x, mouse.y - p.y);
-              if (md < 180) alpha = isDark ? 0.85 : 0.72;
+            const now = performance.now();
+            if (mouse.speed > 18 && now - lastSweepWaveAt > 180) {
+              lastSweepWaveAt = now;
+              rippleWaves.push({ x: mouse.x, y: mouse.y, r: 6, maxR: 170, alpha: 0.42, speed: 2.6 });
             }
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${nodeRgb}, ${alpha})`;
-            ctx.fill();
+          }
+        },
+        { passive: true }
+      );
 
-            for (let j = i + 1; j < nodes.length; j++) {
-              const q = nodes[j];
-              const d = Math.hypot(p.x - q.x, p.y - q.y);
-              if (d < 130) {
-                const lineAlpha = (1 - d / 130) * (isDark ? 0.14 : 0.08);
-                ctx.beginPath();
-                ctx.moveTo(p.x, p.y);
-                ctx.lineTo(q.x, q.y);
-                ctx.strokeStyle = `rgba(${linkRgb}, ${lineAlpha.toFixed(3)})`;
-                ctx.lineWidth = 1;
-                ctx.stroke();
+      document.addEventListener("pointerleave", () => {
+        mouse.active = false;
+      });
+
+      window.addEventListener(
+        "pointerdown",
+        (e) => {
+          if (activePreset === "off") return;
+          const x = e.clientX;
+          const y = e.clientY;
+          rippleWaves.push({ x, y, r: 8, maxR: 280, alpha: 0.72, speed: 4.2 });
+          if (activePreset === "lattice") {
+            latticeNodes.forEach((n) => {
+              const dx = n.x - x;
+              const dy = n.y - y;
+              const d = Math.hypot(dx, dy);
+              if (d > 2 && d < 220) {
+                const force = (1 - d / 220) * 2.6;
+                n.vx += (dx / d) * force;
+                n.vy += (dy / d) * force;
               }
+            });
+          } else if (activePreset === "dots") {
+            dotGrid.forEach((p) => {
+              const d = Math.hypot(p.x - x, p.y - y);
+              if (d < 160) p.energy = Math.max(p.energy, 1 - d / 160);
+            });
+          } else if (activePreset === "ripples") {
+            for (let i = 0; i < 14; i++) {
+              const a = (Math.PI * 2 * i) / 14;
+              const sp = 1.2 + Math.random() * 1.8;
+              trailParticles.push({
+                x,
+                y,
+                vx: Math.cos(a) * sp,
+                vy: Math.sin(a) * sp,
+                r: 2 + Math.random() * 1.8,
+                life: 1
+              });
             }
+          }
+        },
+        { passive: true }
+      );
 
-            if (mouse.active) {
-              const md = Math.hypot(mouse.x - p.x, mouse.y - p.y);
-              if (md < 175) {
-                const mAlpha = (1 - md / 175) * (isDark ? 0.34 : 0.24);
-                ctx.beginPath();
-                ctx.moveTo(mouse.x, mouse.y);
-                ctx.lineTo(p.x, p.y);
-                ctx.strokeStyle = `rgba(${nodeRgb}, ${mAlpha.toFixed(3)})`;
-                ctx.lineWidth = 1;
-                ctx.stroke();
-              }
+      const getPalette = () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        return isDark
+          ? { primary: "56, 189, 248", secondary: "129, 140, 248", neutral: "148, 163, 184", isDark: true }
+          : { primary: "2, 132, 199", secondary: "79, 70, 229", neutral: "51, 65, 85", isDark: false };
+      };
+
+      const drawLattice = (pal) => {
+        if (!ctx) return;
+        for (let i = 0; i < latticeNodes.length; i++) {
+          const p = latticeNodes[i];
+          p.vx *= 0.992;
+          p.vy *= 0.992;
+          if (Math.hypot(p.vx, p.vy) < 0.16) {
+            p.vx += (Math.random() - 0.5) * 0.04;
+            p.vy += (Math.random() - 0.5) * 0.04;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          if (mouse.active) {
+            const dx = mouse.x - p.x;
+            const dy = mouse.y - p.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 8 && d < 195) {
+              p.x += (dx / d) * 0.42;
+              p.y += (dy / d) * 0.42;
+            }
+          }
+
+          let nodeAlpha = pal.isDark ? 0.42 : 0.36;
+          if (mouse.active && Math.hypot(mouse.x - p.x, mouse.y - p.y) < 195) {
+            nodeAlpha = pal.isDark ? 0.9 : 0.82;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${pal.primary}, ${nodeAlpha})`;
+          ctx.fill();
+
+          for (let j = i + 1; j < latticeNodes.length; j++) {
+            const q = latticeNodes[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 145) {
+              const alpha = (1 - dist / 145) * (pal.isDark ? 0.18 : 0.14);
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${pal.neutral}, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
             }
           }
 
           if (mouse.active) {
+            const md = Math.hypot(mouse.x - p.x, mouse.y - p.y);
+            if (md < 195) {
+              const ma = (1 - md / 195) * (pal.isDark ? 0.42 : 0.34);
+              ctx.beginPath();
+              ctx.moveTo(mouse.x, mouse.y);
+              ctx.lineTo(p.x, p.y);
+              ctx.strokeStyle = `rgba(${pal.primary}, ${ma.toFixed(3)})`;
+              ctx.lineWidth = 1.1;
+              ctx.stroke();
+            }
+          }
+        }
+      };
+
+      const drawCompass = (pal) => {
+        if (!ctx) return;
+        const influenceR = 230;
+        for (let i = 0; i < compassGrid.length; i++) {
+          const cell = compassGrid[i];
+          let targetAngle = cell.angle;
+          let targetEnergy = 0;
+          if (mouse.active) {
+            const dx = mouse.x - cell.x;
+            const dy = mouse.y - cell.y;
+            const d = Math.hypot(dx, dy);
+            targetAngle = Math.atan2(dy, dx);
+            if (d < influenceR) {
+              targetEnergy = 1 - d / influenceR;
+            }
+          } else {
+            targetAngle += 0.008;
+          }
+
+          for (let w = 0; w < rippleWaves.length; w++) {
+            const wave = rippleWaves[w];
+            const dw = Math.abs(Math.hypot(cell.x - wave.x, cell.y - wave.y) - wave.r);
+            if (dw < 28) targetEnergy = Math.max(targetEnergy, (1 - dw / 28) * wave.alpha);
+          }
+
+          let diff = targetAngle - cell.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          cell.angle += diff * 0.16;
+          cell.energy += (targetEnergy - cell.energy) * 0.16;
+
+          const halfLen = 5.5 + cell.energy * 6.5;
+          const cos = Math.cos(cell.angle);
+          const sin = Math.sin(cell.angle);
+          const baseAlpha = pal.isDark ? 0.16 : 0.14;
+          const alpha = baseAlpha + cell.energy * (pal.isDark ? 0.72 : 0.68);
+          const rgb = cell.energy > 0.2 ? pal.primary : pal.neutral;
+
+          ctx.beginPath();
+          ctx.moveTo(cell.x - cos * halfLen, cell.y - sin * halfLen);
+          ctx.lineTo(cell.x + cos * halfLen, cell.y + sin * halfLen);
+          ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.25 + cell.energy * 1.1;
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          if (cell.energy > 0.35) {
             ctx.beginPath();
-            ctx.arc(mouse.x, mouse.y, 2.5, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${nodeRgb}, 0.85)`;
+            ctx.arc(cell.x + cos * halfLen, cell.y + sin * halfLen, 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${pal.secondary}, ${(cell.energy * 0.85).toFixed(3)})`;
             ctx.fill();
           }
-        };
-
-        if (reducedMotion) {
-          drawFrame();
-        } else {
-          const loop = () => {
-            if (!document.hidden) drawFrame();
-            requestAnimationFrame(loop);
-          };
-          requestAnimationFrame(loop);
         }
-      }
+      };
+
+      const drawRipples = (pal) => {
+        if (!ctx) return;
+        for (let i = 0; i < ambientMotes.length; i++) {
+          const m = ambientMotes[i];
+          m.phase += 0.025;
+          m.x += m.vx + Math.sin(m.phase) * 0.16;
+          m.y += m.vy;
+          if (m.y < -10) m.y = height + 10;
+          if (m.x < -10) m.x = width + 10;
+          if (m.x > width + 10) m.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${pal.secondary}, ${pal.isDark ? 0.32 : 0.24})`;
+          ctx.fill();
+        }
+
+        for (let i = trailParticles.length - 1; i >= 0; i--) {
+          const t = trailParticles[i];
+          t.x += t.vx;
+          t.y += t.vy;
+          t.life -= 0.022;
+          if (t.life <= 0) {
+            trailParticles.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.r * t.life, 0, Math.PI * 2);
+          const a = t.life * (pal.isDark ? 0.68 : 0.58);
+          ctx.fillStyle = `rgba(${pal.primary}, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+      };
+
+      const drawDots = (pal) => {
+        if (!ctx) return;
+        const radius = 175;
+        for (let i = 0; i < dotGrid.length; i++) {
+          const d = dotGrid[i];
+          if (mouse.active) {
+            const dist = Math.hypot(mouse.x - d.x, mouse.y - d.y);
+            if (dist < radius) {
+              d.energy = Math.max(d.energy, 1 - dist / radius);
+            }
+          }
+          for (let w = 0; w < rippleWaves.length; w++) {
+            const wave = rippleWaves[w];
+            const dw = Math.abs(Math.hypot(d.x - wave.x, d.y - wave.y) - wave.r);
+            if (dw < 24) {
+              d.energy = Math.max(d.energy, (1 - dw / 24) * wave.alpha);
+            }
+          }
+          d.energy *= 0.94;
+          const r = 1.15 + d.energy * 2.55;
+          const alpha = (pal.isDark ? 0.16 : 0.13) + d.energy * (pal.isDark ? 0.72 : 0.65);
+          const rgb = d.energy > 0.25 ? (d.energy > 0.6 ? pal.primary : pal.secondary) : pal.neutral;
+
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+      };
+
+      const drawRippleWaves = (pal) => {
+        if (!ctx) return;
+        for (let i = rippleWaves.length - 1; i >= 0; i--) {
+          const w = rippleWaves[i];
+          w.r += w.speed;
+          w.alpha *= 0.965;
+          if (w.r >= w.maxR || w.alpha < 0.02) {
+            rippleWaves.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${pal.primary}, ${w.alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      };
+
+      const renderFrame = () => {
+        if (!ctx || activePreset === "off") return;
+        ctx.clearRect(0, 0, width, height);
+        const pal = getPalette();
+
+        if (activePreset === "lattice") drawLattice(pal);
+        else if (activePreset === "compass") drawCompass(pal);
+        else if (activePreset === "ripples") drawRipples(pal);
+        else if (activePreset === "dots") drawDots(pal);
+
+        drawRippleWaves(pal);
+        rafId = requestAnimationFrame(renderFrame);
+      };
+
+      const syncCanvasLoop = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        if (activePreset === "off") {
+          if (ctx) ctx.clearRect(0, 0, width, height);
+          const aura = document.getElementById("cursor-aura");
+          if (aura) aura.style.opacity = "0";
+          revealAll();
+        } else {
+          initPresetState(activePreset);
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      };
+
+      const applyFxState = (nextPref, forceReroll = false) => {
+        currentPref = nextPref;
+        activePreset = resolveActive(nextPref, activePreset, forceReroll);
+        try {
+          localStorage.setItem(PREF_KEY, currentPref);
+        } catch {}
+        document.documentElement.dataset.fx = currentPref;
+        document.documentElement.dataset.fxActive = activePreset;
+        document.querySelectorAll("[data-active-fx-label]").forEach((el) => {
+          el.textContent = fxLabels[activePreset] || activePreset;
+        });
+        syncCanvasLoop();
+        window.dispatchEvent(new CustomEvent("olenyeva:fxchange", { detail: { pref: currentPref, active: activePreset } }));
+      };
+
+      window.__olenyevaFx = {
+        getState: () => ({ pref: currentPref, active: activePreset, labels: fxLabels }),
+        setPref: (pref, forceReroll = false) => applyFxState(pref, forceReroll),
+        cycleNext: () => {
+          const idx = PRESETS.indexOf(activePreset);
+          const next = PRESETS[(idx + 1) % PRESETS.length];
+          applyFxState(next, false);
+        }
+      };
+
+      applyFxState(currentPref, false);
+
+      document.querySelectorAll("[data-cycle-fx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          window.__olenyevaFx?.cycleNext();
+        });
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        } else if (!document.hidden && activePreset !== "off" && !rafId) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      });
     }
 
     // 4. Article Reading Progress + Code Copy Buttons

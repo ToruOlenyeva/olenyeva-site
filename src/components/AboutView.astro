@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Icon from "./Icon.astro";
-import { uiText, type Locale } from "../i18n/ui";
+import { localePrefix, uiText, type Locale } from "../i18n/ui";
 
 interface Props {
   lang: Locale;
@@ -9,6 +9,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = uiText[lang];
+const prefix = localePrefix(lang);
 ---
 
 <BaseLayout lang={lang} title={`${t.sections.aboutTitle} — ${t.siteName}`} description={t.sections.aboutSubtitle}>
@@ -18,64 +19,32 @@ const t = uiText[lang];
       <p class="mt-2 text-base text-[var(--text-muted)]">{t.sections.aboutSubtitle}</p>
     </div>
 
-    <div class="fx-card mt-8 space-y-6 rounded-2xl p-6 sm:p-8 text-sm leading-relaxed text-[var(--text)]" data-tilt="soft">
+    <div class="fx-card mt-8 space-y-5 rounded-2xl p-6 sm:p-8 text-base leading-relaxed text-[var(--text)]" data-tilt="soft">
       {lang === "zh" ? (
         <>
           <p>
-            你好，我是 <b>Toru Olenyeva</b>。目前公开开源的工程实践主要聚焦在三个方向：<b>AI 智能体算力路由与运行时门禁</b>、<b>免 Root Android 通行密钥底层工具</b>，以及<b>高可用网络分流编排服务</b>。
+            你好，我是 <b>Toru Olenyeva</b>。我写代码大多源于自己日常遇到的各种小痛点——无论是觉得某个工作流太繁琐、系统默认选项藏得太深，还是只是想验证一个一时兴起的新点子，只要跑通了觉得趁手，就会顺手整理成小工具。
           </p>
           <p>
-            我偏爱边界清晰、无冗余依赖的软件设计：Docker 服务优先用纯 Node.js ESM 实现且零外部 npm 依赖，桌面代理插件坚持本地只读与防破坏护栏，移动小工具则严格做到免 Root 与零网络权限。
+            写工具时比较在意「轻量、克制、边界清楚」：能零依赖解决就不硬塞臃肿框架，该本地离线的就不乱要网络权限，把复杂的边角问题消化在内部，留给界面尽量直观的交互。
           </p>
           <p>
-            所有公开仓库均默认配备中英双语文档，并在真实硬件与自动化验证通过后再对外开放；本站点也严格遵循这一原则，仅展示已正式开源的工具与实战复盘。
+            不给自己设什么固定赛道——目前公开的主要围绕 AI 工作流工具、Android 实用小组件与网络规则编排，之后也会陆陆续续往里添各种好玩的新实验与小玩具。只有真正稳定开放源码的项目，才会同步收录到这个主页里。
           </p>
         </>
       ) : (
         <>
           <p>
-            Hi, I am <b>Toru Olenyeva</b>. My public open-source work focuses on three engineering pillars: <b>AI agent compute routing and safety hooks</b>, <b>rootless Android Passkey tooling</b>, and <b>declarative network rule orchestration</b>.
+            Hi, I am <b>Toru Olenyeva</b>. Most things I build start as solutions to my own day-to-day friction—streamlining repetitive workflows, surfacing buried system controls, or testing out a curious weekend idea until it feels effortless to use.
           </p>
           <p>
-            I prefer explicit boundaries over framework bloat: standalone Node.js ESM services with zero third-party npm packages, safety-gated workspace plugins, and rootless Android utilities requesting zero network permissions.
+            I care about keeping software lean and respectful: avoiding unnecessary third-party bloat when clean code suffices, omitting network permissions on offline system tools, and documenting architectural trade-offs openly.
           </p>
           <p>
-            Every public repository ships with bilingual documentation and hardware-verified behavior. This static site follows the same rule: only released, publicly auditable work is published here.
+            I do not box myself into a single niche. Public releases so far span AI runtime tooling, rootless Android utilities, and network rule orchestration—with plenty more small experiments to come whenever curiosity strikes. Only finished, publicly open-sourced works are listed here.
           </p>
         </>
       )}
-
-      <div class="grid gap-3 sm:grid-cols-3 pt-2">
-        <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
-          <div class="flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
-            <Icon name="server" class="w-4 h-4" />
-            <span>{lang === "zh" ? "AI 运行时基建" : "AI Runtime Infra"}</span>
-          </div>
-          <p class="mt-1.5 text-xs text-[var(--text-muted)]">
-            {lang === "zh" ? "ACP 算力路由、配额监控、零信任钩子" : "ACP routers, quota panels & safety hooks"}
-          </p>
-        </div>
-
-        <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
-          <div class="flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
-            <Icon name="smartphone" class="w-4 h-4" />
-            <span>{lang === "zh" ? "Android 零权限工具" : "Rootless Android"}</span>
-          </div>
-          <p class="mt-1.5 text-xs text-[var(--text-muted)]">
-            {lang === "zh" ? "免 Root / 免 Shizuku 通行密钥面板" : "Zero-network Passkey provider switchers"}
-          </p>
-        </div>
-
-        <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/70 p-3.5">
-          <div class="flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
-            <Icon name="network" class="w-4 h-4" />
-            <span>{lang === "zh" ? "网络策略编排" : "Rule Tooling"}</span>
-          </div>
-          <p class="mt-1.5 text-xs text-[var(--text-muted)]">
-            {lang === "zh" ? "Mihomo .yaml 与 Subconverter .ini 构建" : "Dual-format Mihomo & Subconverter profiles"}
-          </p>
-        </div>
-      </div>
 
       <div class="flex flex-wrap gap-3 pt-4 border-t border-[var(--border)]">
         <a
@@ -87,6 +56,13 @@ const t = uiText[lang];
           <Icon name="github" class="w-4 h-4" />
           <span>GitHub · @ToruOlenyeva</span>
           <Icon name="arrow-up-right" class="w-3.5 h-3.5 text-[var(--text-muted)]" />
+        </a>
+        <a
+          href={`${prefix}/rss.xml`}
+          class="fx-magnetic inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
+        >
+          <Icon name="rss" class="w-4 h-4" />
+          <span>{t.rssLabel}</span>
         </a>
       </div>
     </div>
