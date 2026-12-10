@@ -10,7 +10,6 @@ export interface ProjectItem {
   icon: ProjectIcon;
   featured: boolean;
   span?: "wide" | "medium" | "standard";
-  stars?: number;
   metrics?: {
     zh: string[];
     en: string[];
@@ -61,7 +60,6 @@ export const projects: ProjectItem[] = [
     icon: "zap",
     featured: true,
     span: "medium",
-    stars: 3,
     metrics: {
       zh: ["免重载热切账号", "429 自动退避重试", "3 卡片行内额度"],
       en: ["Zero-Reload Switch", "429 Auto-Retry", "3-Card Inline Quota"]
@@ -86,7 +84,6 @@ export const projects: ProjectItem[] = [
     icon: "smartphone",
     featured: true,
     span: "standard",
-    stars: 1,
     metrics: {
       zh: ["免 Root / 免 Shizuku", "0 网络权限"],
       en: ["No Root / Shizuku", "0 Network Permissions"]

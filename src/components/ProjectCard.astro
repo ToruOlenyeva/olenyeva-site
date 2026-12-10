@@ -42,20 +42,12 @@ const visibleTags = isCompact ? project.tags.slice(0, 3) : project.tags;
           ]}
         />
         <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class:list={[
-              "font-semibold leading-snug text-[var(--text)] group-hover:text-[var(--accent)] transition-colors",
-              isCompact ? "text-[15px]" : "text-base"
-            ]}>
-              {project.name}
-            </h3>
-            {typeof project.stars === "number" && project.stars > 0 && (
-              <span class="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] font-medium text-amber-400">
-                <Icon name="star" class="w-3 h-3" />
-                <span>{project.stars}</span>
-              </span>
-            )}
-          </div>
+          <h3 class:list={[
+            "font-semibold leading-snug text-[var(--text)] group-hover:text-[var(--accent)] transition-colors",
+            isCompact ? "text-[15px]" : "text-base"
+          ]}>
+            {project.name}
+          </h3>
           <p class="font-mono text-[11px] text-[var(--text-muted)] truncate">
             ToruOlenyeva/{project.id}
           </p>
