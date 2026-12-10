@@ -97,6 +97,7 @@ function isActive(href: string): boolean {
       <div id="fx-menu-wrap" class="relative">
         <button
           id="fx-menu-btn"
+          data-fx-trigger
           type="button"
           class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs font-medium text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer transition-colors"
           aria-label={t.fx.label}
@@ -114,7 +115,7 @@ function isActive(href: string): boolean {
           role="menu"
           aria-label={t.fx.label}
         >
-          <div class="px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+          <div class="px-2.5 py-1.5 text-[11px] font-semibold tracking-wider text-[var(--text-muted)]">
             {t.fx.label}
           </div>
 
@@ -252,17 +253,21 @@ function isActive(href: string): boolean {
     };
 
     const syncFxMenuUI = (pref, active) => {
-      const fxBtn = document.getElementById("fx-menu-btn");
+      const fxTriggers = document.querySelectorAll("[data-fx-trigger]");
       const fxOptionBtns = document.querySelectorAll("[data-fx-option]");
-      const fxBadge = document.querySelector("[data-active-fx-badge]");
-      if (fxBtn) {
-        const isOff = pref === "off" || active === "off";
-        fxBtn.classList.toggle("text-[var(--accent)]", !isOff);
-        fxBtn.classList.toggle("text-[var(--text-muted)]", isOff);
-      }
-      if (fxBadge && window.__olenyevaFx) {
+      const fxBadges = document.querySelectorAll("[data-active-fx-badge]");
+      const isOff = pref === "off" || active === "off";
+      fxTriggers.forEach((btn) => {
+        btn.classList.toggle("text-[var(--accent)]", !isOff);
+        btn.classList.toggle("text-[var(--text-muted)]", isOff);
+      });
+      if (window.__olenyevaFx) {
         const labels = window.__olenyevaFx.getState().labels;
-        if (pref === "random" && labels[active]) fxBadge.textContent = labels[active];
+        if (pref === "random" && labels[active]) {
+          fxBadges.forEach((badge) => {
+            badge.textContent = labels[active];
+          });
+        }
       }
       fxOptionBtns.forEach((opt) => {
         const key = opt.getAttribute("data-fx-option");
@@ -404,6 +409,14 @@ function isActive(href: string): boolean {
 
       syncNavToPath(window.location.pathname, animatePill, forcePill);
     };
+
+    window.__olenyevaCycleTheme = () => {
+      const next = order[(order.indexOf(getCurrentTheme()) + 1) % order.length];
+      localStorage.setItem("olenyeva-theme", next);
+      applyTheme(next);
+    };
+
+    window.__olenyevaSyncTheme = () => applyTheme(getCurrentTheme());
 
     window.__olenyevaSyncHeader = (animatePill) => initHeaderDOM(Boolean(animatePill), true);
 

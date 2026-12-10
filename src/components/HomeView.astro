@@ -17,6 +17,14 @@ const prefix = localePrefix(lang);
 const otherLang: Locale = lang === "zh" ? "en" : "zh";
 const switchUrl = switchLocalePath(lang === "en" ? "/en/" : "/", otherLang);
 
+const fxOptions = [
+  { key: "random", label: t.fx.random, hint: t.fx.randomHint },
+  { key: "lattice", label: t.fx.lattice, hint: "" },
+  { key: "compass", label: t.fx.compass, hint: "" },
+  { key: "ripples", label: t.fx.ripples, hint: "" },
+  { key: "dots", label: t.fx.dots, hint: "" }
+];
+
 const allPosts = (await getCollection("blog", (e) => e.data.lang === lang && !e.data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const latestPosts = allPosts.slice(0, 4);
@@ -31,19 +39,92 @@ const compactProjects = projects.slice(2);
     aria-label={t.siteName}
     class="flex-col justify-between px-5 py-7 sm:px-8 sm:py-10"
   >
-    <div class="mx-auto flex w-full max-w-5xl items-center justify-between">
-      <div class="inline-flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-3.5 py-1 text-xs font-mono text-[var(--text-muted)] backdrop-blur-md">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>{t.splash.eyebrow}</span>
+    <div class="mx-auto flex w-full max-w-5xl items-center justify-between gap-2">
+      <div class="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-3.5 py-1 text-xs font-medium text-[var(--text-muted)] backdrop-blur-md">
+        <span class="live-dot shrink-0" aria-hidden="true"></span>
+        <span class="truncate">{t.splash.eyebrow}</span>
       </div>
 
-      <a
-        href={switchUrl}
-        class="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-3 text-xs font-medium text-[var(--text-muted)] backdrop-blur-md hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors"
-      >
-        <Icon name="globe" class="w-3.5 h-3.5" />
-        <span>{t.langSwitchLabel}</span>
-      </a>
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <a
+          href={switchUrl}
+          class="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-3 text-xs font-medium text-[var(--text-muted)] backdrop-blur-md hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors"
+        >
+          <Icon name="globe" class="w-3.5 h-3.5" />
+          <span>{t.langSwitchLabel}</span>
+        </a>
+
+        <!-- Splash Background FX Switcher -->
+        <div id="splash-fx-wrap" class="relative">
+          <button
+            id="splash-fx-btn"
+            data-fx-trigger
+            type="button"
+            class="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-2.5 sm:px-3 text-xs font-medium text-[var(--accent)] backdrop-blur-md hover:border-[var(--accent)] cursor-pointer transition-colors"
+            aria-label={t.fx.label}
+            title={t.fx.label}
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <Icon name="sparkles" class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline" data-active-fx-label>{t.fx.random}</span>
+          </button>
+
+          <div
+            id="splash-fx-dropdown"
+            class="hidden absolute right-0 top-10 z-50 w-52 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-2xl"
+            role="menu"
+            aria-label={t.fx.label}
+          >
+            <div class="px-2.5 py-1.5 text-[11px] font-semibold tracking-wider text-[var(--text-muted)]">
+              {t.fx.label}
+            </div>
+
+            {fxOptions.map((opt) => (
+              <button
+                type="button"
+                role="menuitem"
+                data-fx-option={opt.key}
+                class="fx-option-btn flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] cursor-pointer transition-colors"
+              >
+                <span>{opt.label}</span>
+                {opt.key === "random" ? (
+                  <span class="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]" data-active-fx-badge>
+                    {opt.hint}
+                  </span>
+                ) : (
+                  <span class="fx-check-dot hidden h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                )}
+              </button>
+            ))}
+
+            <div class="my-1 border-t border-[var(--border)]"></div>
+
+            <button
+              type="button"
+              role="menuitem"
+              data-fx-option="off"
+              class="fx-option-btn flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] cursor-pointer transition-colors"
+            >
+              <span>{t.fx.off}</span>
+              <span class="fx-check-dot hidden h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Splash Theme Mode Switcher -->
+        <button
+          id="splash-theme-btn"
+          type="button"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/75 text-[var(--text-muted)] backdrop-blur-md hover:border-[var(--accent)] hover:text-[var(--text)] cursor-pointer transition-colors"
+          aria-label={t.theme.label}
+          title={t.theme.label}
+        >
+          <span data-theme-icon="dark" class="hidden"><Icon name="moon" class="w-4 h-4" /></span>
+          <span data-theme-icon="light" class="hidden"><Icon name="sun" class="w-4 h-4" /></span>
+          <span data-theme-icon="system"><Icon name="monitor" class="w-4 h-4" /></span>
+        </button>
+      </div>
     </div>
 
     <div class="mx-auto w-full max-w-5xl py-8">
@@ -58,7 +139,7 @@ const compactProjects = projects.slice(2);
     </div>
 
     <div class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4">
-      <div class="inline-flex items-center gap-3 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-4 py-2 text-xs font-mono text-[var(--text-muted)] backdrop-blur-md">
+      <div class="inline-flex items-center gap-3 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-4 py-2 text-xs font-medium tabular-nums text-[var(--text-muted)] backdrop-blur-md">
         <span>{projects.length} {t.splash.projectsUnit}</span>
         <span class="h-1 w-1 rounded-full bg-[var(--border-strong)]" aria-hidden="true"></span>
         <span>{allPosts.length} {t.splash.notesUnit}</span>
@@ -101,11 +182,13 @@ const compactProjects = projects.slice(2);
         <div class="pt-1">
           <a
             href={`${prefix}/projects/`}
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
+            class="fx-magnetic group inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]/85 px-3.5 py-2 text-xs sm:text-sm font-medium text-[var(--text)] shadow-sm backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
           >
             <span>{t.sections.viewAllProjects}</span>
-            <span class="font-mono text-xs text-[var(--text-muted)]">({projects.length})</span>
-            <Icon name="chevron-right" class="w-4 h-4" />
+            <span class="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent)]">
+              {projects.length}
+            </span>
+            <Icon name="chevron-right" class="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 transition-all" />
           </a>
         </div>
       </div>
@@ -140,11 +223,13 @@ const compactProjects = projects.slice(2);
         <div class="pt-1">
           <a
             href={`${prefix}/blog/`}
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
+            class="fx-magnetic group inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]/85 px-3.5 py-2 text-xs sm:text-sm font-medium text-[var(--text)] shadow-sm backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
           >
             <span>{t.sections.viewAllPosts}</span>
-            <span class="font-mono text-xs text-[var(--text-muted)]">({allPosts.length})</span>
-            <Icon name="chevron-right" class="w-4 h-4" />
+            <span class="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent)]">
+              {allPosts.length}
+            </span>
+            <Icon name="chevron-right" class="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 transition-all" />
           </a>
         </div>
       </div>
@@ -170,6 +255,13 @@ const compactProjects = projects.slice(2);
         window.__olenyevaSplashCleanup();
         window.__olenyevaSplashCleanup = null;
       }
+    };
+
+    const closeSplashFxMenu = () => {
+      const btn = document.getElementById("splash-fx-btn");
+      const dropdown = document.getElementById("splash-fx-dropdown");
+      if (dropdown) dropdown.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", "false");
     };
 
     const initSplash = () => {
@@ -199,12 +291,53 @@ const compactProjects = projects.slice(2);
       splash.classList.remove("is-exiting");
       window.scrollTo({ top: 0, behavior: "instant" });
 
+      // Bind Splash FX & Theme controls and sync initial state
+      const splashFxWrap = document.getElementById("splash-fx-wrap");
+      const splashFxBtn = document.getElementById("splash-fx-btn");
+      const splashFxDropdown = document.getElementById("splash-fx-dropdown");
+      const splashThemeBtn = document.getElementById("splash-theme-btn");
+
+      if (splashFxBtn && splashFxDropdown && splashFxBtn.dataset.splashBound !== "1") {
+        splashFxBtn.dataset.splashBound = "1";
+        splashFxBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isHidden = splashFxDropdown.classList.toggle("hidden");
+          splashFxBtn.setAttribute("aria-expanded", String(!isHidden));
+        });
+      }
+
+      if (splashFxDropdown) {
+        splashFxDropdown.querySelectorAll("[data-fx-option]").forEach((opt) => {
+          if (opt.dataset.splashBound === "1") return;
+          opt.dataset.splashBound = "1";
+          opt.addEventListener("click", () => {
+            const key = opt.getAttribute("data-fx-option");
+            if (key && window.__olenyevaFx) {
+              const cur = window.__olenyevaFx.getState().pref;
+              window.__olenyevaFx.setPref(key, key === "random" && cur === "random");
+            }
+            closeSplashFxMenu();
+          });
+        });
+      }
+
+      if (splashThemeBtn && splashThemeBtn.dataset.splashBound !== "1") {
+        splashThemeBtn.dataset.splashBound = "1";
+        splashThemeBtn.addEventListener("click", () => {
+          window.__olenyevaCycleTheme?.();
+        });
+      }
+
+      window.__olenyevaSyncTheme?.();
+      window.__olenyevaSyncHeader?.(false);
+
       let dismissing = false;
       let touchStartY = null;
 
       const dismissSplash = () => {
         if (dismissing) return;
         dismissing = true;
+        closeSplashFxMenu();
         cleanupSplashListeners();
 
         try {
@@ -242,11 +375,22 @@ const compactProjects = projects.slice(2);
         }, 560);
       };
 
+      const onDocClick = (e) => {
+        if (splashFxWrap && e.target instanceof Node && !splashFxWrap.contains(e.target)) {
+          closeSplashFxMenu();
+        }
+      };
+
       const onWheel = (e) => {
+        if (splashFxDropdown && !splashFxDropdown.classList.contains("hidden")) return;
         if (e.deltaY > 10) dismissSplash();
       };
 
       const onTouchStart = (e) => {
+        if (splashFxWrap && e.target instanceof Node && splashFxWrap.contains(e.target)) {
+          touchStartY = null;
+          return;
+        }
         if (e.touches && e.touches.length === 1) {
           touchStartY = e.touches[0].clientY;
         }
@@ -265,6 +409,10 @@ const compactProjects = projects.slice(2);
       };
 
       const onKeyDown = (e) => {
+        if (e.key === "Escape") {
+          closeSplashFxMenu();
+          return;
+        }
         const cmdk = document.getElementById("cmdk-modal");
         if (cmdk && !cmdk.classList.contains("hidden")) return;
         const tag = e.target instanceof Element ? e.target.tagName : "";
@@ -278,6 +426,7 @@ const compactProjects = projects.slice(2);
       const enterBtn = document.getElementById("splash-enter-btn");
       const onEnterClick = () => dismissSplash();
 
+      document.addEventListener("click", onDocClick);
       window.addEventListener("wheel", onWheel, { passive: true });
       window.addEventListener("touchstart", onTouchStart, { passive: true });
       window.addEventListener("touchmove", onTouchMove, { passive: true });
@@ -286,6 +435,7 @@ const compactProjects = projects.slice(2);
       if (enterBtn) enterBtn.addEventListener("click", onEnterClick);
 
       window.__olenyevaSplashCleanup = () => {
+        document.removeEventListener("click", onDocClick);
         window.removeEventListener("wheel", onWheel);
         window.removeEventListener("touchstart", onTouchStart);
         window.removeEventListener("touchmove", onTouchMove);
