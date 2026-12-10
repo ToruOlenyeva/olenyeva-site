@@ -45,6 +45,40 @@ const rssUrl = `${prefix}/rss.xml`;
         <Icon name="rss" class="w-3.5 h-3.5" />
         <span>{t.rssLabel}</span>
       </a>
+      <a
+        href={`${prefix}/`}
+        data-replay-intro
+        class="inline-flex items-center gap-1.5 hover:text-[var(--accent)] transition-colors"
+      >
+        <Icon name="rotate-ccw" class="w-3.5 h-3.5" />
+        <span>{t.splash.replayIntro}</span>
+      </a>
     </div>
   </div>
 </footer>
+
+<script is:inline>
+  (() => {
+    if (window.__olenyevaReplayBound) return;
+    window.__olenyevaReplayBound = true;
+
+    const norm = (p) => String(p || "/").replace(/\/+$/, "") || "/";
+
+    document.addEventListener("click", (e) => {
+      const target = e.target instanceof Element ? e.target.closest("[data-replay-intro]") : null;
+      if (!target) return;
+
+      try {
+        sessionStorage.removeItem("olenyeva-intro-seen");
+      } catch {}
+
+      const href = target.getAttribute("href") || "/";
+      if (norm(window.location.pathname) === norm(href)) {
+        e.preventDefault();
+        if (typeof window.__olenyevaReplaySplash === "function") {
+          window.__olenyevaReplaySplash();
+        }
+      }
+    });
+  })();
+</script>

@@ -1,7 +1,7 @@
 ---
 title: "Switching Passkey Providers on Android 14–17 Without Root or Network Permissions"
 description: "Building a zero-network, rootless Android credential provider switcher for HyperOS using a one-time WRITE_SECURE_SETTINGS ADB grant."
-pubDate: 2026-12-05
+pubDate: 2026-11-22
 lang: en
 translationKey: "android-passkey-without-root"
 tags: ["Android", "Passkey", "Security", "Open Source"]

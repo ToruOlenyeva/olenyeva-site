@@ -1,7 +1,7 @@
 ---
 title: "小米 15 免 Root 切换 Passkey 通行密钥服务：Android 14–17 零权限实战手记"
 description: "不解锁 Bootloader、不装 Shizuku、不申请任何网络权限，如何在 HyperOS / Android 17 上快速切换 Bitwarden 与 Keyguard 通行密钥提供程序。"
-pubDate: 2026-12-05
+pubDate: 2026-11-22
 lang: zh
 translationKey: "android-passkey-without-root"
 tags: ["Android", "Passkey", "Security", "Open Source"]

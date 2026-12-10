@@ -1,0 +1,100 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: blog-zh
+    label: 中文技术笔记 (Blog ZH)
+    type: collection
+    path: src/content/blog/zh
+    filename: "{fields.pubDate}-{primary}.md"
+    view:
+      fields: [title, pubDate, tags, draft]
+      primary: title
+      sort: [pubDate]
+      default:
+        sort: pubDate
+        direction: desc
+    fields:
+      - name: title
+        label: 文章标题
+        type: string
+        required: true
+      - name: description
+        label: 一句话摘要
+        type: text
+        required: true
+      - name: pubDate
+        label: 发布日期
+        type: date
+        required: true
+      - name: lang
+        label: 语言
+        type: string
+        hidden: true
+        default: zh
+      - name: translationKey
+        label: 双语关联 ID (可选)
+        type: string
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: repo
+        label: 关联 GitHub 仓库 (可选)
+        type: string
+      - name: draft
+        label: 草稿 (勾选则不发布)
+        type: boolean
+        default: false
+      - name: body
+        label: 正文 (Markdown)
+        type: rich-text
+
+  - name: blog-en
+    label: English Notes (Blog EN)
+    type: collection
+    path: src/content/blog/en
+    filename: "{fields.pubDate}-{primary}.md"
+    view:
+      fields: [title, pubDate, tags, draft]
+      primary: title
+      sort: [pubDate]
+      default:
+        sort: pubDate
+        direction: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: pubDate
+        label: Publish Date
+        type: date
+        required: true
+      - name: lang
+        label: Language
+        type: string
+        hidden: true
+        default: en
+      - name: translationKey
+        label: Translation Key (Optional)
+        type: string
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: repo
+        label: GitHub Repository URL (Optional)
+        type: string
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+      - name: body
+        label: Body (Markdown)
+        type: rich-text

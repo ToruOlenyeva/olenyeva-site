@@ -58,9 +58,8 @@ const tabs = [
       <ProjectCard project={project} lang={lang} />
     ))}
   </div>
-</BaseLayout>
 
-<script is:inline>
+<script is:inline data-page-script>
   (() => {
     const bindProjectFilters = () => {
       const grid = document.getElementById("projects-filter-grid");
@@ -81,11 +80,32 @@ const tabs = [
             active.forEach((c) => b.classList.toggle(c, on));
             idle.forEach((c) => b.classList.toggle(c, !on));
           });
+
+          const motionAllowed =
+            document.documentElement.dataset.fx !== "off" &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const visibleCards = [];
+
           cards.forEach((card) => {
             const match = cat === "all" || card.getAttribute("data-category") === cat;
+            card.classList.remove("filter-card-enter");
             card.classList.toggle("hidden", !match);
-            if (match) card.classList.add("is-visible");
+            if (match) {
+              card.classList.add("is-visible");
+              visibleCards.push(card);
+            }
           });
+
+          if (motionAllowed && visibleCards.length > 0) {
+            void grid.offsetWidth;
+            visibleCards.forEach((card, idx) => {
+              card.style.setProperty("--stagger", `${Math.min(idx * 45, 260)}ms`);
+              card.classList.add("filter-card-enter");
+              const clearAnim = () => card.classList.remove("filter-card-enter");
+              card.addEventListener("animationend", clearAnim, { once: true });
+              window.setTimeout(clearAnim, 680);
+            });
+          }
         });
       });
     };
@@ -98,3 +118,4 @@ const tabs = [
     }
   })();
 </script>
+</BaseLayout>

@@ -7,13 +7,14 @@ import Icon from "./Icon.astro";
 interface Props {
   lang: Locale;
   currentPath: string;
+  altPath?: string;
 }
 
-const { lang, currentPath } = Astro.props;
+const { lang, currentPath, altPath } = Astro.props;
 const t = uiText[lang];
 const prefix = localePrefix(lang);
 const otherLang: Locale = lang === "zh" ? "en" : "zh";
-const switchUrl = switchLocalePath(currentPath, otherLang);
+const switchUrl = altPath || switchLocalePath(currentPath, otherLang);
 
 const posts = (await getCollection("blog", (e) => e.data.lang === lang && !e.data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -101,18 +102,18 @@ const items = [
         type="text"
         autocomplete="off"
         placeholder={t.cmdk.placeholder}
-        class="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
+        class="min-w-0 flex-1 bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
       />
       <button
         id="cmdk-close"
         type="button"
-        class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+        class="shrink-0 whitespace-nowrap rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
       >
         {t.cmdk.esc}
       </button>
     </div>
 
-    <div id="cmdk-list" class="max-h-96 overflow-y-auto p-2 space-y-1">
+    <div id="cmdk-list" class="thin-scrollbar max-h-96 overflow-y-auto p-2 space-y-1">
       {items.map((item, idx) => (
         <button
           type="button"
@@ -126,7 +127,7 @@ const items = [
         >
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]">
+              <span class="shrink-0 whitespace-nowrap rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]">
                 {item.group}
               </span>
               <span class="truncate text-sm font-medium text-[var(--text)]">{item.title}</span>

@@ -5,13 +5,14 @@ import Icon from "./Icon.astro";
 interface Props {
   lang: Locale;
   currentPath: string;
+  altPath?: string;
 }
 
-const { lang, currentPath } = Astro.props;
+const { lang, currentPath, altPath } = Astro.props;
 const t = uiText[lang];
 const prefix = localePrefix(lang);
 const otherLang: Locale = lang === "zh" ? "en" : "zh";
-const switchUrl = switchLocalePath(currentPath, otherLang);
+const switchUrl = altPath || switchLocalePath(currentPath, otherLang);
 
 const navItems = [
   { href: `${prefix}/`, label: t.nav.home },
@@ -43,10 +44,10 @@ function isActive(href: string): boolean {
   data-header-lang={lang}
   class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md"
 >
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-    <a href={`${prefix}/`} class="group flex items-center gap-2.5 font-semibold text-[var(--text)] hover:text-[var(--accent)] transition-colors">
-      <img src="/favicon.svg" alt="Toru Olenyeva" class="h-7 w-7 rounded-lg border border-[var(--border)]" />
-      <span class="tracking-tight">{t.siteName}</span>
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3.5 sm:px-6">
+    <a href={`${prefix}/`} class="group flex min-w-0 items-center gap-2 sm:gap-2.5 font-semibold text-[var(--text)] hover:text-[var(--accent)] transition-colors">
+      <img src="/favicon.svg" alt="Toru Olenyeva" class="h-7 w-7 shrink-0 rounded-lg border border-[var(--border)]" />
+      <span class="truncate whitespace-nowrap text-sm sm:text-base tracking-tight">{t.siteName}</span>
     </a>
 
     <nav id="desktop-nav" class="relative hidden md:flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 p-1" aria-label="Main Navigation">
@@ -67,7 +68,7 @@ function isActive(href: string): boolean {
       ))}
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         data-open-cmdk
@@ -85,7 +86,7 @@ function isActive(href: string): boolean {
         href={switchUrl}
         data-lang-switch
         data-other-lang={otherLang}
-        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors"
+        class="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors"
         aria-label={t.langSwitchLabel}
       >
         <Icon name="globe" class="w-3.5 h-3.5" />
@@ -273,11 +274,12 @@ function isActive(href: string): boolean {
       });
     };
 
-    const syncNavToPath = (pathname, animate) => {
+    const syncNavToPath = (pathname, animate, force = false) => {
       const langLink = document.querySelector("[data-lang-switch]");
       if (langLink) {
         const otherLang = langLink.getAttribute("data-other-lang") === "en" ? "en" : "zh";
-        langLink.setAttribute("href", computeSwitchUrl(pathname, otherLang));
+        const explicitAlt = document.getElementById("site-main")?.dataset.altLangHref;
+        langLink.setAttribute("href", explicitAlt || computeSwitchUrl(pathname, otherLang));
       }
 
       document.querySelectorAll("[data-mobile-nav-link]").forEach((el) => {
@@ -306,14 +308,22 @@ function isActive(href: string): boolean {
       if (!nav || !(pill instanceof HTMLElement)) return;
       if (!(activeLink instanceof HTMLElement) || nav.offsetParent === null) {
         pill.style.opacity = "0";
+        delete pill.dataset.targetHref;
         return;
       }
 
+      const targetHref = activeLink.getAttribute("data-nav-link") || "";
       const alreadyReady = pill.classList.contains("nav-pill-ready");
+
+      if (!force && animate && alreadyReady && pill.dataset.targetHref === targetHref && pill.style.opacity === "1") {
+        return;
+      }
+
       if (!animate || !alreadyReady) {
         pill.classList.remove("nav-pill-ready");
       }
 
+      pill.dataset.targetHref = targetHref;
       pill.style.width = `${activeLink.offsetWidth}px`;
       pill.style.transform = `translate3d(${activeLink.offsetLeft}px, 0, 0)`;
       pill.style.opacity = "1";
@@ -325,8 +335,17 @@ function isActive(href: string): boolean {
       }
     };
 
-    const initHeaderDOM = (animatePill) => {
+    const initHeaderDOM = (animatePill, forcePill = false) => {
       applyTheme(getCurrentTheme());
+
+      document.querySelectorAll("[data-nav-link]").forEach((el) => {
+        if (el.dataset.pillClickBound === "1") return;
+        el.dataset.pillClickBound = "1";
+        el.addEventListener("click", () => {
+          const href = el.getAttribute("data-nav-link");
+          if (href) syncNavToPath(href, true, false);
+        });
+      });
 
       const btn = document.getElementById("theme-toggle-btn");
       if (btn && btn.dataset.bound !== "1") {
@@ -383,12 +402,12 @@ function isActive(href: string): boolean {
         );
       }
 
-      syncNavToPath(window.location.pathname, animatePill);
+      syncNavToPath(window.location.pathname, animatePill, forcePill);
     };
 
-    window.__olenyevaSyncHeader = (animatePill) => initHeaderDOM(Boolean(animatePill));
+    window.__olenyevaSyncHeader = (animatePill) => initHeaderDOM(Boolean(animatePill), true);
 
-    initHeaderDOM(false);
+    initHeaderDOM(false, true);
 
     if (!window.__olenyevaHeaderGlobalBound) {
       window.__olenyevaHeaderGlobalBound = true;
@@ -411,19 +430,19 @@ function isActive(href: string): boolean {
       });
 
       window.addEventListener("resize", () => {
-        syncNavToPath(window.location.pathname, false);
+        syncNavToPath(window.location.pathname, false, true);
       });
 
       document.addEventListener("astro:before-preparation", (e) => {
         closeMobileDrawer();
         closeFxMenu();
         if (e && e.to && typeof e.to.pathname === "string") {
-          syncNavToPath(e.to.pathname, true);
+          syncNavToPath(e.to.pathname, true, false);
         }
       });
 
       document.addEventListener("astro:page-load", () => {
-        initHeaderDOM(true);
+        initHeaderDOM(true, false);
       });
     }
   })();

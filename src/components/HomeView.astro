@@ -5,7 +5,7 @@ import ProjectCard from "./ProjectCard.astro";
 import PostCard from "./PostCard.astro";
 import Icon from "./Icon.astro";
 import { projects } from "../data/projects";
-import { localePrefix, uiText, type Locale } from "../i18n/ui";
+import { localePrefix, switchLocalePath, uiText, type Locale } from "../i18n/ui";
 
 interface Props {
   lang: Locale;
@@ -14,119 +14,303 @@ interface Props {
 const { lang } = Astro.props;
 const t = uiText[lang];
 const prefix = localePrefix(lang);
+const otherLang: Locale = lang === "zh" ? "en" : "zh";
+const switchUrl = switchLocalePath(lang === "en" ? "/en/" : "/", otherLang);
 
-const posts = (await getCollection("blog", (e) => e.data.lang === lang && !e.data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 4);
-
-const spanClasses = [
-  "md:col-span-7",
-  "md:col-span-5",
-  "md:col-span-4",
-  "md:col-span-4",
-  "md:col-span-4",
-  "md:col-span-12"
-];
+const allPosts = (await getCollection("blog", (e) => e.data.lang === lang && !e.data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const latestPosts = allPosts.slice(0, 4);
+const featuredProjects = projects.slice(0, 2);
+const compactProjects = projects.slice(2);
 ---
 
 <BaseLayout lang={lang} title={`${t.siteName} — ${t.siteTagline}`}>
-  <!-- Open-Air Personal Intro directly over the Global Interactive Canvas -->
-  <section class="pt-4 pb-8 sm:pt-8 sm:pb-12">
-    <div class="inline-flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-3.5 py-1 text-xs font-mono text-[var(--text-muted)] backdrop-blur-sm">
-      <span class="live-dot" aria-hidden="true"></span>
-      <span>{t.hero.eyebrow}</span>
+  <!-- Minimalist Full-Viewport Opening Curtain (dismisses on scroll/swipe up; hidden in formal view) -->
+  <section
+    id="home-splash"
+    aria-label={t.siteName}
+    class="flex-col justify-between px-5 py-7 sm:px-8 sm:py-10"
+  >
+    <div class="mx-auto flex w-full max-w-5xl items-center justify-between">
+      <div class="inline-flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-3.5 py-1 text-xs font-mono text-[var(--text-muted)] backdrop-blur-md">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>{t.splash.eyebrow}</span>
+      </div>
+
+      <a
+        href={switchUrl}
+        class="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-3 text-xs font-medium text-[var(--text-muted)] backdrop-blur-md hover:border-[var(--accent)] hover:text-[var(--text)] transition-colors"
+      >
+        <Icon name="globe" class="w-3.5 h-3.5" />
+        <span>{t.langSwitchLabel}</span>
+      </a>
     </div>
 
-    <h1 class="mt-6 text-4xl font-bold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.15]">
-      {t.hero.greeting}<span class="hero-gradient-text">{t.hero.name}</span>
-    </h1>
+    <div class="mx-auto w-full max-w-5xl py-8">
+      <h1 class="text-4xl font-bold tracking-tight text-[var(--text)] sm:text-6xl md:text-7xl sm:leading-[1.08]">
+        Toru <span class="hero-gradient-text">Olenyeva</span>
+      </h1>
 
-    <div class="mt-5 max-w-2xl space-y-3 text-base sm:text-[17px] leading-relaxed text-[var(--text-muted)]">
-      <p>{t.hero.bio1}</p>
-      <p>{t.hero.bio2}</p>
+      <div class="mt-5 max-w-xl space-y-2 text-base sm:text-lg leading-relaxed text-[var(--text-muted)]">
+        <p>{t.splash.line1}</p>
+        <p>{t.splash.line2}</p>
+      </div>
     </div>
 
-    <div class="mt-8 flex flex-wrap items-center gap-3">
-      <a
-        href={`${prefix}/projects/`}
-        class="fx-magnetic inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white dark:text-slate-950 hover:bg-[var(--accent-hover)] shadow-md shadow-sky-500/15"
-      >
-        <Icon name="layers" class="w-4 h-4" />
-        <span>{t.hero.ctaProjects}</span>
-      </a>
-      <a
-        href={`${prefix}/blog/`}
-        class="fx-magnetic inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]/80 px-4 py-2 text-sm font-medium text-[var(--text)] backdrop-blur-sm hover:border-[var(--accent)]"
-      >
-        <Icon name="book" class="w-4 h-4" />
-        <span>{t.hero.ctaBlog}</span>
-      </a>
-      <a
-        href="https://github.com/ToruOlenyeva"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="fx-magnetic inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 px-4 py-2 text-sm font-medium text-[var(--text-muted)] backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--text)]"
-      >
-        <Icon name="github" class="w-4 h-4" />
-        <span>{t.hero.ctaGithub}</span>
-      </a>
+    <div class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4">
+      <div class="inline-flex items-center gap-3 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 px-4 py-2 text-xs font-mono text-[var(--text-muted)] backdrop-blur-md">
+        <span>{projects.length} {t.splash.projectsUnit}</span>
+        <span class="h-1 w-1 rounded-full bg-[var(--border-strong)]" aria-hidden="true"></span>
+        <span>{allPosts.length} {t.splash.notesUnit}</span>
+        <a
+          href="https://github.com/ToruOlenyeva"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          class="ml-1 inline-flex items-center text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
+        >
+          <Icon name="github" class="w-3.5 h-3.5" />
+        </a>
+      </div>
+
       <button
+        id="splash-enter-btn"
         type="button"
-        data-cycle-fx
-        class="fx-magnetic inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 px-3.5 py-2 text-xs font-medium text-[var(--text-muted)] backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--text)] cursor-pointer"
+        class="fx-magnetic inline-flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/85 px-5 py-2.5 text-sm font-medium text-[var(--text)] shadow-sm backdrop-blur-md hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer transition-colors"
       >
-        <Icon name="sparkles" class="w-3.5 h-3.5 text-[var(--accent)]" />
-        <span>{t.hero.ctaCycleFx}</span>
-        <span class="rounded-md bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--accent)]" data-active-fx-label>
-          {t.fx.random}
-        </span>
+        <span>{t.splash.enterHint}</span>
+        <Icon name="arrow-down" class="w-4 h-4 splash-bob text-[var(--accent)]" />
       </button>
     </div>
   </section>
 
-  <!-- Asymmetric Bento Grid: Public Open Source -->
-  <section class="border-t border-[var(--border)] pt-12">
-    <div class="reveal flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">{t.sections.featuredProjects}</h2>
-        <p class="mt-1 text-sm text-[var(--text-muted)]">{t.sections.featuredSubtitle}</p>
-      </div>
-      <a href={`${prefix}/projects/`} class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
-        <span>{t.sections.viewAllProjects}</span>
-        <Icon name="chevron-right" class="w-4 h-4" />
-      </a>
-    </div>
-
-    <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-12">
-      {projects.map((project, idx) => (
-        <div class:list={["min-w-0 flex", spanClasses[idx] || "md:col-span-4"]}>
-          <ProjectCard
-            project={project}
-            lang={lang}
-            layout={idx < 2 ? "featured" : idx === 5 ? "wide" : "standard"}
-          />
+  <!-- Formal View: Editorial Two-Column Sections (No Intro Block) -->
+  <div id="home-formal-content">
+    <!-- 01 / Open Source -->
+    <section class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[260px_1fr] lg:gap-12">
+      <div class="reveal space-y-4 lg:sticky lg:top-24">
+        <span class="inline-flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)]/80 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-[var(--accent)]">
+          01 / OPEN SOURCE
+        </span>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+          {t.sections.featuredProjects}
+        </h2>
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          {t.sections.featuredSubtitle}
+        </p>
+        <div class="pt-1">
+          <a
+            href={`${prefix}/projects/`}
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
+          >
+            <span>{t.sections.viewAllProjects}</span>
+            <span class="font-mono text-xs text-[var(--text-muted)]">({projects.length})</span>
+            <Icon name="chevron-right" class="w-4 h-4" />
+          </a>
         </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- Latest Engineering Notes -->
-  <section class="mt-16">
-    <div class="reveal flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">{t.sections.latestPosts}</h2>
-        <p class="mt-1 text-sm text-[var(--text-muted)]">{t.sections.latestSubtitle}</p>
       </div>
-      <a href={`${prefix}/blog/`} class="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline">
-        <span>{t.sections.viewAllPosts}</span>
-        <Icon name="chevron-right" class="w-4 h-4" />
-      </a>
-    </div>
 
-    <div class="mt-6 grid gap-4 md:grid-cols-2">
-      {posts.map((entry) => (
-        <PostCard entry={entry} lang={lang} />
-      ))}
-    </div>
-  </section>
+      <div class="min-w-0 space-y-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {featuredProjects.map((project) => (
+            <ProjectCard project={project} lang={lang} variant="featured" />
+          ))}
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {compactProjects.map((project) => (
+            <ProjectCard project={project} lang={lang} variant="compact" />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / Engineering Notes -->
+    <section class="mt-16 grid grid-cols-1 items-start gap-8 border-t border-[var(--border)] pt-14 lg:grid-cols-[260px_1fr] lg:gap-12">
+      <div class="reveal space-y-4 lg:sticky lg:top-24">
+        <span class="inline-flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)]/80 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-[var(--accent)]">
+          02 / NOTES
+        </span>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+          {t.sections.latestPosts}
+        </h2>
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          {t.sections.latestSubtitle}
+        </p>
+        <div class="pt-1">
+          <a
+            href={`${prefix}/blog/`}
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
+          >
+            <span>{t.sections.viewAllPosts}</span>
+            <span class="font-mono text-xs text-[var(--text-muted)]">({allPosts.length})</span>
+            <Icon name="chevron-right" class="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+
+      <div class="min-w-0 space-y-3">
+        {latestPosts.map((entry) => (
+          <PostCard entry={entry} lang={lang} variant="row" />
+        ))}
+      </div>
+    </section>
+  </div>
+
+<script is:inline data-page-script>
+  (() => {
+    const SEEN_KEY = "olenyeva-intro-seen";
+    const isHomePath = (p) => {
+      const n = String(p || "/").replace(/\/+$/, "") || "/";
+      return n === "/" || n === "/en";
+    };
+
+    const cleanupSplashListeners = () => {
+      if (typeof window.__olenyevaSplashCleanup === "function") {
+        window.__olenyevaSplashCleanup();
+        window.__olenyevaSplashCleanup = null;
+      }
+    };
+
+    const initSplash = () => {
+      cleanupSplashListeners();
+      const root = document.documentElement;
+      const splash = document.getElementById("home-splash");
+      if (!splash || !isHomePath(window.location.pathname)) {
+        delete root.dataset.splashActive;
+        delete root.dataset.splashExiting;
+        return;
+      }
+
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(SEEN_KEY) === "1";
+      } catch {}
+
+      if (seen) {
+        delete root.dataset.splashActive;
+        delete root.dataset.splashExiting;
+        splash.classList.remove("is-exiting");
+        return;
+      }
+
+      root.dataset.splashActive = "1";
+      delete root.dataset.splashExiting;
+      splash.classList.remove("is-exiting");
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      let dismissing = false;
+      let touchStartY = null;
+
+      const dismissSplash = () => {
+        if (dismissing) return;
+        dismissing = true;
+        cleanupSplashListeners();
+
+        try {
+          sessionStorage.setItem(SEEN_KEY, "1");
+        } catch {}
+
+        const instant =
+          root.dataset.fx === "off" ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (instant) {
+          delete root.dataset.splashActive;
+          delete root.dataset.splashExiting;
+          splash.classList.remove("is-exiting");
+          window.scrollTo({ top: 0, behavior: "instant" });
+          window.__olenyevaSyncHeader?.(false);
+          window.__olenyevaBindPage?.();
+          return;
+        }
+
+        root.dataset.splashExiting = "1";
+        delete root.dataset.splashActive;
+        window.scrollTo({ top: 0, behavior: "instant" });
+
+        requestAnimationFrame(() => {
+          splash.classList.add("is-exiting");
+        });
+
+        window.setTimeout(() => {
+          delete root.dataset.splashExiting;
+          splash.classList.remove("is-exiting");
+          window.scrollTo({ top: 0, behavior: "instant" });
+          window.__olenyevaSyncHeader?.(false);
+          window.__olenyevaBindPage?.();
+        }, 560);
+      };
+
+      const onWheel = (e) => {
+        if (e.deltaY > 10) dismissSplash();
+      };
+
+      const onTouchStart = (e) => {
+        if (e.touches && e.touches.length === 1) {
+          touchStartY = e.touches[0].clientY;
+        }
+      };
+
+      const onTouchMove = (e) => {
+        if (touchStartY !== null && e.touches && e.touches.length === 1) {
+          if (touchStartY - e.touches[0].clientY > 28) {
+            dismissSplash();
+          }
+        }
+      };
+
+      const onTouchEnd = () => {
+        touchStartY = null;
+      };
+
+      const onKeyDown = (e) => {
+        const cmdk = document.getElementById("cmdk-modal");
+        if (cmdk && !cmdk.classList.contains("hidden")) return;
+        const tag = e.target instanceof Element ? e.target.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          dismissSplash();
+        }
+      };
+
+      const enterBtn = document.getElementById("splash-enter-btn");
+      const onEnterClick = () => dismissSplash();
+
+      window.addEventListener("wheel", onWheel, { passive: true });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      window.addEventListener("touchend", onTouchEnd, { passive: true });
+      window.addEventListener("keydown", onKeyDown);
+      if (enterBtn) enterBtn.addEventListener("click", onEnterClick);
+
+      window.__olenyevaSplashCleanup = () => {
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", onTouchEnd);
+        window.removeEventListener("keydown", onKeyDown);
+        if (enterBtn) enterBtn.removeEventListener("click", onEnterClick);
+      };
+    };
+
+    window.__olenyevaInitSplash = initSplash;
+    window.__olenyevaReplaySplash = () => {
+      try {
+        sessionStorage.removeItem(SEEN_KEY);
+      } catch {}
+      window.scrollTo({ top: 0, behavior: "instant" });
+      initSplash();
+    };
+
+    initSplash();
+
+    if (!window.__olenyevaSplashEventsBound) {
+      window.__olenyevaSplashEventsBound = true;
+      document.addEventListener("astro:before-preparation", cleanupSplashListeners);
+      document.addEventListener("astro:page-load", initSplash);
+    }
+  })();
+</script>
 </BaseLayout>

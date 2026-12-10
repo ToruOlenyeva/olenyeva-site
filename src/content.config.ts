@@ -10,7 +10,7 @@ const blog = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     lang: z.enum(["zh", "en"]),
-    translationKey: z.string(),
+    translationKey: z.string().optional(),
     tags: z.array(z.string()).default([]),
     repo: z.string().url().optional(),
     draft: z.boolean().default(false)

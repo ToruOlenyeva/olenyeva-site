@@ -6,11 +6,13 @@ import Icon from "./Icon.astro";
 interface Props {
   project: ProjectItem;
   lang: Locale;
-  layout?: "featured" | "standard" | "wide";
+  variant?: "featured" | "compact" | "standard";
 }
 
-const { project, lang, layout = "standard" } = Astro.props;
-const metrics = project.metrics?.[lang] ?? [];
+const { project, lang, variant = "standard" } = Astro.props;
+const isCompact = variant === "compact";
+const metrics = isCompact ? [] : (project.metrics?.[lang] ?? []).slice(0, 2);
+const visibleTags = isCompact ? project.tags.slice(0, 3) : project.tags;
 ---
 
 <a
@@ -18,26 +20,33 @@ const metrics = project.metrics?.[lang] ?? [];
   target="_blank"
   rel="noopener noreferrer"
   data-category={project.category}
+  data-tilt={isCompact ? "soft" : "full"}
   class:list={[
-    "fx-card reveal group flex flex-col justify-between rounded-2xl p-5 sm:p-6 hover:border-[var(--accent)]/60",
-    layout === "wide" && "lg:flex-row lg:items-center lg:gap-8"
+    "fx-card reveal group flex flex-col justify-between rounded-2xl hover:border-[var(--accent)]/60",
+    isCompact ? "p-4 sm:p-5" : "p-5 sm:p-6"
   ]}
 >
-  <div class:list={[layout === "wide" && "lg:flex-1"]}>
+  <div>
     <div class="flex items-start justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <img
           src={project.logo}
           alt={`${project.name} logo`}
-          width="44"
-          height="44"
+          width={isCompact ? "40" : "44"}
+          height={isCompact ? "40" : "44"}
           loading="lazy"
           decoding="async"
-          class="h-11 w-11 shrink-0 rounded-xl object-contain"
+          class:list={[
+            "shrink-0 rounded-xl object-contain",
+            isCompact ? "h-10 w-10" : "h-11 w-11"
+          ]}
         />
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="font-semibold text-base leading-snug text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
+            <h3 class:list={[
+              "font-semibold leading-snug text-[var(--text)] group-hover:text-[var(--accent)] transition-colors",
+              isCompact ? "text-[15px]" : "text-base"
+            ]}>
               {project.name}
             </h3>
             {typeof project.stars === "number" && project.stars > 0 && (
@@ -58,7 +67,10 @@ const metrics = project.metrics?.[lang] ?? [];
       </span>
     </div>
 
-    <p class="mt-3.5 text-sm leading-relaxed text-[var(--text-muted)]">
+    <p class:list={[
+      "mt-3 text-sm leading-relaxed text-[var(--text-muted)]",
+      isCompact && "line-clamp-2"
+    ]}>
       {project.summary[lang]}
     </p>
 
@@ -75,10 +87,10 @@ const metrics = project.metrics?.[lang] ?? [];
   </div>
 
   <div class:list={[
-    "flex flex-wrap gap-1.5",
-    layout === "wide" ? "mt-5 lg:mt-0 lg:w-64 lg:justify-end" : "mt-5 pt-4 border-t border-[var(--border)]"
+    "flex flex-wrap gap-1.5 border-t border-[var(--border)]",
+    isCompact ? "mt-4 pt-3" : "mt-5 pt-4"
   ]}>
-    {project.tags.map((tag) => (
+    {visibleTags.map((tag) => (
       <span class="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--text-muted)]">
         {tag}
       </span>

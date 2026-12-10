@@ -22,6 +22,15 @@ export const uiText = {
       ctaGithub: "GitHub",
       ctaCycleFx: "换个背景动效"
     },
+    splash: {
+      eyebrow: "独立折腾玩家 · 开源造物与随笔",
+      line1: "把日常遇到的繁琐痛点，顺手做成轻量趁手的小工具。",
+      line2: "这里收录已公开的开源项目，与拆解排障的工程笔记。",
+      enterHint: "滚动或上拉进入",
+      projectsUnit: "个开源项目",
+      notesUnit: "篇技术笔记",
+      replayIntro: "重看开屏"
+    },
     fx: {
       label: "背景动效",
       random: "随机轮换",
@@ -33,18 +42,34 @@ export const uiText = {
       off: "关闭动效（省电流畅）"
     },
     sections: {
-      featuredProjects: "近期开源造物",
+      featuredProjects: "开源造物",
       featuredSubtitle: "仅收录已在 GitHub 公开且实际跑通验证的工具与实验项目。",
       viewAllProjects: "分类浏览",
-      latestPosts: "最新折腾笔记",
+      latestPosts: "折腾笔记",
       latestSubtitle: "剥开框架黑盒，记录底层思路、安全边界与真实排障复盘。",
-      viewAllPosts: "全部文章",
+      viewAllPosts: "进入时间线",
       allProjectsTitle: "全部开源项目",
       allProjectsSubtitle: "平时做出来的各类顺手工具与开源实验合集，持续随缘上新。",
       blogTitle: "技术博客",
-      blogSubtitle: "记录已开源项目背后的底层原理、安全边界与真实排障复盘。",
+      blogSubtitle: "按时间线编目已开源项目背后的底层原理、安全边界与排障复盘。",
       aboutTitle: "关于",
       aboutSubtitle: "关于这个站点、日常折腾方向与公开仓库。"
+    },
+    blogArchive: {
+      eyebrow: "ARCHIVE / TIMELINE",
+      searchPlaceholder: "搜索标题、摘要或标签...",
+      allTags: "全部标签",
+      monthsLabel: "年度分布",
+      allMonths: "全年",
+      timelineLabel: "TIMELINE",
+      postsUnit: "篇",
+      yearsUnit: "年跨度",
+      emptyTitle: "当前筛选条件下暂无笔记",
+      resetFilters: "重置筛选",
+      repoLabel: "源码",
+      moreTags: "更多标签",
+      lessTags: "收起标签",
+      monthNames: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
     },
     filters: {
       all: "全部项目",
@@ -81,7 +106,7 @@ export const uiText = {
       label: "切换主题模式"
     },
     langSwitchLabel: "EN",
-    footerNote: "基于 Astro 5 + Tailwind v4 构建 · 托管于 Cloudflare Pages",
+    footerNote: "基于 Astro 5 + Tailwind v4 构建 · 边缘加速静态部署",
     siteSource: "站点源码",
     rssLabel: "RSS 订阅"
   },
@@ -106,6 +131,15 @@ export const uiText = {
       ctaGithub: "GitHub",
       ctaCycleFx: "Switch Effect"
     },
+    splash: {
+      eyebrow: "Independent Builder · Open Source & Notes",
+      line1: "Turning everyday friction into small, sharp, zero-bloat tools.",
+      line2: "Public open-source releases and real-world engineering notes.",
+      enterHint: "Scroll or swipe up to enter",
+      projectsUnit: "open-source projects",
+      notesUnit: "engineering notes",
+      replayIntro: "Replay Intro"
+    },
     fx: {
       label: "Background FX",
       random: "Randomize",
@@ -117,18 +151,34 @@ export const uiText = {
       off: "Motion Off (Low Power)"
     },
     sections: {
-      featuredProjects: "Public Works",
+      featuredProjects: "Open Source",
       featuredSubtitle: "Strictly curated from publicly released and verified GitHub repositories.",
       viewAllProjects: "Filter View",
-      latestPosts: "Latest Notes",
+      latestPosts: "Engineering Notes",
       latestSubtitle: "Architecture internals, security boundaries, and real debugging writeups.",
-      viewAllPosts: "All Articles",
+      viewAllPosts: "Open Timeline",
       allProjectsTitle: "Open-Source Matrix",
       allProjectsSubtitle: "Small, practical tools and experiments built from day-to-day curiosity.",
       blogTitle: "Engineering Blog",
-      blogSubtitle: "Architecture breakdowns, security boundaries, and real-world debugging notes.",
+      blogSubtitle: "Chronological catalog of architecture breakdowns, security boundaries, and debugging notes.",
       aboutTitle: "About",
       aboutSubtitle: "Tinkering philosophy, open-source principles, and public links."
+    },
+    blogArchive: {
+      eyebrow: "ARCHIVE / TIMELINE",
+      searchPlaceholder: "Search titles, summaries, or tags...",
+      allTags: "All Tags",
+      monthsLabel: "Activity",
+      allMonths: "All Year",
+      timelineLabel: "TIMELINE",
+      postsUnit: "posts",
+      yearsUnit: "yr span",
+      emptyTitle: "No notes match the current filter",
+      resetFilters: "Reset Filters",
+      repoLabel: "Repo",
+      moreTags: "More",
+      lessTags: "Less",
+      monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     },
     filters: {
       all: "All",
@@ -165,7 +215,7 @@ export const uiText = {
       label: "Toggle color theme"
     },
     langSwitchLabel: "中文",
-    footerNote: "Built with Astro 5 + Tailwind v4 · Deployed on Cloudflare Pages",
+    footerNote: "Built with Astro 5 + Tailwind v4 · Edge-Accelerated Static Site",
     siteSource: "Site Source",
     rssLabel: "RSS Feed"
   }

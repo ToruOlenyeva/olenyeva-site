@@ -11,14 +11,16 @@ interface Props {
   lang: Locale;
   title: string;
   description?: string;
+  altPath?: string;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, altPath } = Astro.props;
 const t = uiText[lang];
 const metaDesc = description || t.hero.bio1;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site || "https://olenyeva.top").toString();
 const altLang: Locale = lang === "zh" ? "en" : "zh";
-const altUrl = new URL(switchLocalePath(Astro.url.pathname, altLang), Astro.site || "https://olenyeva.top").toString();
+const resolvedAltPath = altPath || switchLocalePath(Astro.url.pathname, altLang);
+const altUrl = new URL(resolvedAltPath, Astro.site || "https://olenyeva.top").toString();
 const rssHref = `${localePrefix(lang)}/rss.xml`;
 ---
 
@@ -66,6 +68,17 @@ const rssHref = `${localePrefix(lang)}/rss.xml`;
                 if (cached) root.dataset.fxActive = cached;
               }
             }
+
+            const normPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
+            const isHome = normPath === "/" || normPath === "/en";
+            const introSeen = sessionStorage.getItem("olenyeva-intro-seen") === "1";
+            if (isHome && !introSeen) {
+              root.dataset.splashActive = "1";
+              delete root.dataset.splashExiting;
+            } else {
+              delete root.dataset.splashActive;
+              delete root.dataset.splashExiting;
+            }
           } catch {
             document.documentElement.classList.add("dark");
           }
@@ -78,6 +91,63 @@ const rssHref = `${localePrefix(lang)}/rss.xml`;
           const mq = window.matchMedia("(prefers-color-scheme: dark)");
           mq.addEventListener("change", () => {
             if ((localStorage.getItem("olenyeva-theme") || "dark") === "system") applyHeadState();
+          });
+          document.addEventListener("astro:before-swap", (e) => {
+            if (e.viewTransition) {
+              e.viewTransition.ready?.catch?.(() => {});
+              e.viewTransition.finished?.catch?.(() => {});
+            }
+            const curHeader = document.querySelector("header[data-header-lang]");
+            const newHeader = e.newDocument?.querySelector("header[data-header-lang]");
+            const sameLang =
+              curHeader &&
+              newHeader &&
+              curHeader.getAttribute("data-header-lang") === newHeader.getAttribute("data-header-lang");
+            const curMain = document.getElementById("site-main");
+            const newMain = e.newDocument?.getElementById("site-main");
+
+            if (sameLang && curMain && newMain) {
+              e.swap = () => {
+                if (e.newDocument.title) document.title = e.newDocument.title;
+
+                const syncHeadAttr = (sel, attr) => {
+                  const curEl = document.querySelector(sel);
+                  const newEl = e.newDocument.querySelector(sel);
+                  if (curEl && newEl) curEl.setAttribute(attr, newEl.getAttribute(attr) || "");
+                };
+                syncHeadAttr('meta[name="description"]', "content");
+                syncHeadAttr('link[rel="canonical"]', "href");
+                syncHeadAttr('link[rel="alternate"][hreflang]', "href");
+
+                const adoptedMain = document.adoptNode(newMain);
+                curMain.replaceWith(adoptedMain);
+
+                const rootEl = document.documentElement;
+                if (rootEl.dataset.fx !== "off" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                  adoptedMain.classList.add("is-page-entering");
+                  adoptedMain.addEventListener(
+                    "animationend",
+                    () => adoptedMain.classList.remove("is-page-entering"),
+                    { once: true }
+                  );
+                }
+
+                const curFooter = document.querySelector("footer");
+                const newFooter = e.newDocument.querySelector("footer");
+                if (curFooter && newFooter) curFooter.replaceWith(document.adoptNode(newFooter));
+
+                const curCmdk = document.getElementById("cmdk-modal");
+                const newCmdk = e.newDocument.getElementById("cmdk-modal");
+                if (curCmdk && newCmdk) curCmdk.replaceWith(document.adoptNode(newCmdk));
+
+                adoptedMain.querySelectorAll("script[data-page-script]").forEach((oldScript) => {
+                  const fresh = document.createElement("script");
+                  Array.from(oldScript.attributes).forEach((attr) => fresh.setAttribute(attr.name, attr.value));
+                  fresh.textContent = oldScript.textContent || "";
+                  oldScript.replaceWith(fresh);
+                });
+              };
+            }
           });
           document.addEventListener("astro:after-swap", applyHeadState);
         }
@@ -103,12 +173,12 @@ const rssHref = `${localePrefix(lang)}/rss.xml`;
       </div>
     </div>
 
-    <Header lang={lang} currentPath={Astro.url.pathname} />
-    <main id="site-main" transition:name="site-main" transition:animate="fade" class="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+    <Header lang={lang} currentPath={Astro.url.pathname} altPath={resolvedAltPath} />
+    <main id="site-main" data-alt-lang-href={resolvedAltPath} class="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
       <slot />
     </main>
     <Footer lang={lang} />
-    <CommandPalette lang={lang} currentPath={Astro.url.pathname} />
+    <CommandPalette lang={lang} currentPath={Astro.url.pathname} altPath={resolvedAltPath} />
     <InteractiveEngine lang={lang} />
   </body>
 </html>

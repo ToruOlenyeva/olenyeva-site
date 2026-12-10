@@ -1,5 +1,5 @@
 ---
-export type IconName = "github" | "sun" | "moon" | "monitor" | "globe" | "arrow-up-right" | "rss" | "terminal" | "layers" | "book" | "calendar" | "menu" | "x" | "chevron-right" | "server" | "zap" | "smartphone" | "sliders" | "shield" | "network" | "search" | "copy" | "check" | "sparkles" | "star" | "command";
+export type IconName = "github" | "sun" | "moon" | "monitor" | "globe" | "arrow-up-right" | "arrow-down" | "rotate-ccw" | "rss" | "terminal" | "layers" | "book" | "calendar" | "menu" | "x" | "chevron-right" | "server" | "zap" | "smartphone" | "sliders" | "shield" | "network" | "search" | "copy" | "check" | "sparkles" | "star" | "command";
 
 interface Props {
   name: IconName;
@@ -40,6 +40,17 @@ const { name, class: className = "w-4 h-4" } = Astro.props;
 {name === "arrow-up-right" && (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={className} aria-hidden="true">
     <path d="M7 17 17 7M7 7h10v10" />
+  </svg>
+)}
+{name === "arrow-down" && (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={className} aria-hidden="true">
+    <path d="M12 5v14M19 12l-7 7-7-7" />
+  </svg>
+)}
+{name === "rotate-ccw" && (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={className} aria-hidden="true">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
   </svg>
 )}
 {name === "rss" && (
